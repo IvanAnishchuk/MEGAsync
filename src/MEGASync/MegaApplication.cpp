@@ -348,9 +348,6 @@ MegaApplication::MegaApplication(int& argc, char** argv):
     connect(&transferProgressController, &BlockingStageProgressController::updateUi,
             &scanStageController, &ScanStageController::onFolderTransferUpdate);
 
-    // TODO Qt6: In Qt6 this is the default, so we can remove the following line
-    setAttribute(Qt::AA_DisableWindowContextHelpButton);
-
     // Don't execute the "onGlobalSyncStateChangedImpl" function too often or the dialog locks up,
     // eg. queueing a folder with 1k items for upload/download
     mIntervalExecutioner =

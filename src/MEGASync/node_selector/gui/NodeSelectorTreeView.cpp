@@ -125,7 +125,8 @@ void NodeSelectorTreeView::drawBranches(QPainter* painter,
 
     QSize iconSize(16, 16);
 
-    QStyleOptionViewItem opt = viewOptions();
+    QStyleOptionViewItem opt;
+    initViewItemOption(&opt);
 
     opt.rect = rect;
     opt.rect.setHeight(iconSize.width());

@@ -2,6 +2,10 @@
 # MEGA Desktop App
 #
 
+if(POLICY CMP0177)
+    cmake_policy(SET CMP0177 NEW)
+endif()
+
 if (WIN32)
     add_executable(MEGAsync WIN32)
 elseif (APPLE)
@@ -78,9 +82,9 @@ set_target_properties(MEGAsync
 )
 
 
-find_package(Qt5 REQUIRED COMPONENTS Widgets Core Gui Network Qml Quick QuickWidgets)
-find_package(Qt5LinguistTools REQUIRED)
-qt5_create_translation(QM_OUTPUT ${CMAKE_CURRENT_SOURCE_DIR} gui/translations/translation.source.ts
+find_package(Qt6 REQUIRED COMPONENTS Widgets Core Gui Network Qml Quick QuickWidgets StateMachine)
+find_package(Qt6LinguistTools REQUIRED)
+qt6_create_translation(QM_OUTPUT ${CMAKE_CURRENT_SOURCE_DIR} gui/translations/translation.source.ts
     OPTIONS -locations none -no-ui-lines -no-obsolete)
 
 # Generate ts files before MEGAsync is compiled
@@ -131,32 +135,33 @@ if(USE_BREAKPAD)
 endif()
 
 if (WIN32)
-    find_package(Qt5 REQUIRED COMPONENTS WinExtras)
+    find_package(Qt6 REQUIRED COMPONENTS WinExtras)
 elseif (APPLE)
-    find_package(Qt5 REQUIRED COMPONENTS MacExtras Svg)
+    find_package(Qt6 REQUIRED COMPONENTS MacExtras Svg)
 else()
-    find_package(Qt5 REQUIRED COMPONENTS Svg)
+    find_package(Qt6 REQUIRED COMPONENTS Svg)
 endif()
 
 find_package(sdklib REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(breakpad IMPORTED_TARGET breakpad breakpad-client)
-message(STATUS "Building the MEGA Desktop App with Qt v${Qt5_VERSION} from ${Qt5_DIR}")
+message(STATUS "Building the MEGA Desktop App with Qt v${Qt6_VERSION} from ${Qt6_DIR}")
 
 target_link_libraries(MEGAsync
     PUBLIC
     MEGA::SDKlib
     SDKQtBindings
-    $<$<BOOL:${WIN32}>:Qt5::WinExtras>
-    $<$<BOOL:${APPLE}>:Qt5::MacExtras>
-    $<$<BOOL:${UNIX}>:Qt5::Svg>
-    Qt5::Widgets
-    Qt5::Core
-    Qt5::Gui
-    Qt5::Network
-    Qt5::Qml
-    Qt5::Quick
-    Qt5::QuickWidgets
+    $<$<BOOL:${WIN32}>:Qt6::WinExtras>
+    $<$<BOOL:${APPLE}>:Qt6::MacExtras>
+    $<$<BOOL:${UNIX}>:Qt6::Svg>
+    Qt6::Widgets
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Network
+    Qt6::Qml
+    Qt6::Quick
+    Qt6::QuickWidgets
+    Qt6::StateMachine
     $<$<BOOL:${USE_BREAKPAD}>:PkgConfig::breakpad>
     z
 )

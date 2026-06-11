@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.18)
 cmake_policy(SET CMP0091 NEW)
 
-find_package(Qt5 REQUIRED COMPONENTS Widgets Core Gui Network Qml Quick QuickWidgets)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Core Gui Network Qml Quick QuickWidgets)
 find_package(sdklib REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(breakpad REQUIRED IMPORTED_TARGET breakpad breakpad-client)
@@ -52,11 +52,11 @@ if(USE_BREAKPAD)
 endif()
 
 if (WIN32)
-    find_package(Qt5 REQUIRED COMPONENTS WinExtras)
+    find_package(Qt6 REQUIRED COMPONENTS WinExtras)
 elseif (APPLE)
-    find_package(Qt5 REQUIRED COMPONENTS MacExtras Svg)
+    find_package(Qt6 REQUIRED COMPONENTS MacExtras Svg)
 else()
-    find_package(Qt5 REQUIRED COMPONENTS Svg)
+    find_package(Qt6 REQUIRED COMPONENTS Svg)
 endif()
 
 set_property(TARGET UnitTests
@@ -88,17 +88,17 @@ target_link_libraries(UnitTests
     trompeloeil
     MEGA::SDKlib
     SDKQtBindings
-    $<$<BOOL:${WIN32}>:Qt5::WinExtras>
-    $<$<BOOL:${APPLE}>:Qt5::MacExtras>
-    $<$<BOOL:${UNIX}>:Qt5::Svg>
+    $<$<BOOL:${WIN32}>:Qt6::WinExtras>
+    $<$<BOOL:${APPLE}>:Qt6::MacExtras>
+    $<$<BOOL:${UNIX}>:Qt6::Svg>
     $<$<BOOL:${USE_BREAKPAD}>:PkgConfig::breakpad>
-    Qt5::Widgets
-    Qt5::Core
-    Qt5::Gui
-    Qt5::Network
-    Qt5::Qml
-    Qt5::Quick
-    Qt5::QuickWidgets
+    Qt6::Widgets
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Network
+    Qt6::Qml
+    Qt6::Quick
+    Qt6::QuickWidgets
     Catch2::Catch2
     )
 

@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16.0)
 
 project(megasync-plugin)
 
-set(KF_VER "5" CACHE STRING "")
+set(KF_VER "6" CACHE STRING "")
 set(KF_DEP_VERSION "${KF_VER}")
 set(Qt_VER ${KF_VER} CACHE STRING "")
 
