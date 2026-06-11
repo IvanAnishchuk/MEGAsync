@@ -403,9 +403,6 @@ int main(int argc, char *argv[])
     sigprocmask(SIG_BLOCK, &signalstoblock, NULL);
 #endif
 
-    // adds thread-safety to OpenSSL
-    QSslSocket::supportsSsl();
-
     Platform::getInstance()->setRenderingBackend();
 
 #ifndef Q_OS_MACOS
@@ -508,6 +505,9 @@ int main(int argc, char *argv[])
 #endif
 
     MegaApplication app(argc, argv);
+    // adds thread-safety to OpenSSL; must happen after QCoreApplication
+    // exists so Q_APPLICATION_STATIC singletons in QtNetwork can attach.
+    QSslSocket::supportsSsl();
 #if defined(Q_OS_LINUX)
     theapp = &app;
 #endif
