@@ -1170,7 +1170,7 @@ bool TransferManager::event(QEvent* event)
 
 void TransferManager::mouseReleaseEvent(QMouseEvent *event)
 {
-    mUi->wTransfers->mouseRelease(event->globalPos());
+    mUi->wTransfers->mouseRelease(event->globalPosition().toPoint());
 
     QDialog::mouseReleaseEvent(event);
 }

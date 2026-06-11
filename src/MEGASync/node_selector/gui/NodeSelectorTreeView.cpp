@@ -247,7 +247,7 @@ void NodeSelectorTreeView::drawRow(QPainter* painter,
 void NodeSelectorTreeView::mousePressEvent(QMouseEvent* event)
 {
 #ifndef Q_OS_MACOS
-    auto index = indexAt(event->pos());
+    auto index = indexAt(event->position().toPoint());
     auto expanded(isExpanded(index));
 #endif
 
@@ -264,7 +264,7 @@ void NodeSelectorTreeView::mousePressEvent(QMouseEvent* event)
 void NodeSelectorTreeView::mouseReleaseEvent(QMouseEvent* event)
 {
 #ifdef Q_OS_MACOS
-    auto index = indexAt(event->pos());
+    auto index = indexAt(event->position().toPoint());
     auto expanded(isExpanded(index));
 #endif
 
@@ -951,7 +951,7 @@ void NodeSelectorTreeView::dragMoveEvent(QDragMoveEvent* event)
     if (proxyModel()->getMegaModel()->acceptDragAndDrop(event->mimeData()))
     {
         // get drop index
-        QModelIndex dropIndex = indexAt(event->pos());
+        QModelIndex dropIndex = indexAt(event->position().toPoint());
         if (!dropIndex.isValid())
         {
             dropIndex = rootIndex();
@@ -966,7 +966,7 @@ void NodeSelectorTreeView::dragMoveEvent(QDragMoveEvent* event)
             return;
         }
 
-        selectionModel()->select(indexAt(event->pos()),
+        selectionModel()->select(indexAt(event->position().toPoint()),
                                  QItemSelectionModel::Select | QItemSelectionModel::Rows);
 
         event->acceptProposedAction();
@@ -983,7 +983,7 @@ void NodeSelectorTreeView::dropEvent(QDropEvent* event)
         if (!urlList.isEmpty())
         {
             // get drop index
-            QModelIndex dropIndex = indexAt(event->pos());
+            QModelIndex dropIndex = indexAt(event->position().toPoint());
 
             auto dialog = DialogOpener::findDialog<NodeSelector>();
 
