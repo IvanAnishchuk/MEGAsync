@@ -45,7 +45,8 @@ void NodeSelectorProxyModel::sort(int column, Qt::SortOrder order)
                 {
                     blockSignals(true);
                     sourceModel()->blockSignals(true);
-                    invalidateFilter();
+                    beginFilterChange();
+                    endFilterChange();
                     QSortFilterProxyModel::sort(column, order);
                     for (auto it = mItemsToMap.crbegin(); it != mItemsToMap.crend(); ++it)
                     {
@@ -358,7 +359,8 @@ void NodeSelectorProxyModelSearch::setMode(NodeSelectorModelItemSearch::Types mo
     mMode = mode;
     if (forceFilter)
     {
-        invalidateFilter();
+        beginFilterChange();
+        endFilterChange();
     }
     getMegaModel()->sendBlockUiSignal(false);
     if (rowCount() == 0)
