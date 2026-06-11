@@ -5,6 +5,8 @@
 #include "UpsellController.h"
 #include "UpsellPlans.h"
 
+#include <QTimeZone>
+
 namespace
 {
 static bool qmlRegistrationDone = false;
@@ -247,7 +249,7 @@ void OfferComponent::setDiscountInfo(std::shared_ptr<mega::MegaDiscountCodeInfo>
     {
         mDiscountInfo = std::move(discount);
         mDiscountedPlan = findPlanByLevel(mDiscountInfo->getAccountLevel());
-        setOfferExpirationDate(QDateTime::fromSecsSinceEpoch(mDiscountInfo->getExpiry(), Qt::UTC));
+        setOfferExpirationDate(QDateTime::fromSecsSinceEpoch(mDiscountInfo->getExpiry(), QTimeZone::UTC));
         emit dataUpdated();
     }
 }

@@ -4,6 +4,8 @@
 #include "StatsEventHandler.h"
 #include "Utilities.h"
 
+#include <QTimeZone>
+
 #include <cmath>
 
 DiscountPolicy::DiscountPolicy(QObject* parent):
@@ -50,7 +52,7 @@ void DiscountPolicy::activateCampaign(std::shared_ptr<mega::MegaDiscountCodeInfo
     // If it's a new campaign we want to activate it
     activateCampaign |= isNewCampaign;
 
-    const auto newExpiryDateUtc = QDateTime::fromSecsSinceEpoch(discountInfo->getExpiry(), Qt::UTC);
+    const auto newExpiryDateUtc = QDateTime::fromSecsSinceEpoch(discountInfo->getExpiry(), QTimeZone::UTC);
     const auto isNewCampaignExpired =
         isCampaignExpiredUtc(newExpiryDateUtc); // Very low probability
 
