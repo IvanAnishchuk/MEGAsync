@@ -29,8 +29,6 @@ if(UNIX AND NOT APPLE)
     # Note: using cmake --install --prefix /some/prefix will keep the RPATH as configured above.
     #       Used for building packages: in which install dir is a path construction folder that will not be there in packages
 
-    set(CMAKE_INSTALL_LIBDIR "opt/megasync/lib") # override default "lib" from GNUInstallDirs
-    set(CMAKE_INSTALL_BINDIR "usr/bin") # override default "bin" from GNUInstallDirs
 
     # Override CMAKE_INSTALL_PREFIX
     if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT) # In consecutive runs it will always be undef/false
@@ -38,7 +36,6 @@ if(UNIX AND NOT APPLE)
         set(CMAKE_INSTALL_PREFIX "" CACHE PATH "" FORCE) # Set value in cache for consecutive runs
     endif()
 
-    list(APPEND CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}")
 
     message(STATUS "Current installation path for ${PROJECT_NAME} project: \"${CMAKE_INSTALL_PREFIX}\"")
 

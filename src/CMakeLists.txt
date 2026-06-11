@@ -3,7 +3,6 @@
 # Load MEGA Desktop app project
 
 if(ENABLE_DESKTOP_APP OR ENABLE_DESKTOP_UPDATE_GEN)
-    add_subdirectory(MEGASync/mega)
 endif()
 
 if(ENABLE_DESKTOP_APP)
