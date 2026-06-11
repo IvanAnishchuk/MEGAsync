@@ -117,7 +117,8 @@ void NodeSelectorProxyModel::sort(int column, Qt::SortOrder order)
                             sourceModel()->blockSignals(false);
                             itemModel->lockDataMutex(false);
                         });
-                    invalidateFilter();
+                    beginFilterChange();
+                    endFilterChange();
                     QSortFilterProxyModel::sort(column, order);
                     for (auto it = mItemsToMap.crbegin(); it != mItemsToMap.crend(); ++it)
                     {
@@ -527,7 +528,8 @@ void NodeSelectorProxyModelSearch::setMode(TabTypes mode, bool forceFilter)
     if (forceFilter)
     {
         getMegaModel()->sendBlockUiSignal(true);
-        invalidateFilter();
+        beginFilterChange();
+        endFilterChange();
         getMegaModel()->sendBlockUiSignal(false);
     }
     if (rowCount() == 0)
