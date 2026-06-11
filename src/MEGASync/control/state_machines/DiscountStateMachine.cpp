@@ -8,6 +8,8 @@
 #include "QmlDialogWrapper.h"
 
 #include <QAbstractTransition>
+#include <QFinalState>
+#include <QSignalTransition>
 #include <QDebug>
 #include <QFinalState>
 #include <QState>
