@@ -19,7 +19,8 @@ MessageType UserMessageProxyModel::getActualFilter()
 void UserMessageProxyModel::setFilter(MessageType filter)
 {
     mActualFilter = filter;
-    invalidateFilter();
+    beginFilterChange();
+    endFilterChange();
 }
 
 bool UserMessageProxyModel::filterAcceptsRow(int row, const QModelIndex& sourceParent) const

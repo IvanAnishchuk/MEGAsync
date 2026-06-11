@@ -127,7 +127,8 @@ void TransfersManagerSortFilterProxyModel::invalidateModel()
         startProcessingInOtherThread();
 
         invalidate();
-        invalidateFilter();
+        beginFilterChange();
+        endFilterChange();
 
         if(sortOrder() == mSortOrder)
         {

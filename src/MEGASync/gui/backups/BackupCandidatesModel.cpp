@@ -58,7 +58,8 @@ void BackupCandidatesProxyModel::setSelectedFilterEnabled(bool enabled)
     mSelectedFilterEnabled = enabled;
     emit selectedFilterEnabledChanged();
 
-    invalidateFilter();
+    beginFilterChange();
+    endFilterChange();
 }
 
 bool BackupCandidatesProxyModel::filterAcceptsRow(int sourceRow,
