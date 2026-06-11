@@ -260,7 +260,7 @@ void NodeSelectorTreeView::mousePressEvent(QMouseEvent* event)
     mTooltip.hide();
 
 #ifndef Q_OS_MACOS
-    auto index = indexAt(event->pos());
+    auto index = indexAt(event->position().toPoint());
     auto expanded(isExpanded(index));
 #endif
 
@@ -277,7 +277,7 @@ void NodeSelectorTreeView::mousePressEvent(QMouseEvent* event)
 void NodeSelectorTreeView::mouseReleaseEvent(QMouseEvent* event)
 {
 #ifdef Q_OS_MACOS
-    auto index = indexAt(event->pos());
+    auto index = indexAt(event->position().toPoint());
     auto expanded(isExpanded(index));
 #endif
 
@@ -1057,7 +1057,7 @@ void NodeSelectorTreeView::dragMoveEvent(QDragMoveEvent* event)
     if (proxyModel()->getMegaModel()->acceptDragAndDrop(event->mimeData()))
     {
         // get drop index
-        const QModelIndex posIndex = indexAt(event->pos());
+        const QModelIndex posIndex = indexAt(event->position().toPoint());
 
         // When dropping over a row, the target is resolved from that item; when dropping over
         // the empty area of the view, the target is the current folder (the view's root index).
@@ -1127,7 +1127,7 @@ void NodeSelectorTreeView::dropEvent(QDropEvent* event)
         if (!urlList.isEmpty())
         {
             // get drop index
-            QModelIndex dropIndex = indexAt(event->pos());
+            QModelIndex dropIndex = indexAt(event->position().toPoint());
 
             auto dialog = DialogOpener::findDialog<NodeSelector>();
 
