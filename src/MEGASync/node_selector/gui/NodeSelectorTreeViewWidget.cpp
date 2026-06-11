@@ -619,7 +619,7 @@ void NodeSelectorTreeViewWidget::onbNewFolderClicked()
                                      // It seems that the NodeSelector is not activated when the
                                      // NewFolderDialog is closed, so the ui->tMegaFolders is not
                                      // correctly focused
-                                     qApp->setActiveWindow(parentWidget()->parentWidget());
+                                     parentWidget()->parentWidget()->activateWindow();
 #endif
 
                                      // Set the focus to the view to allow the user to press enter
