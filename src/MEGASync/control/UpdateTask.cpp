@@ -54,10 +54,10 @@ void UpdateTask::startUpdateThread()
 
     updateTimer = new QTimer();
     updateTimer->setSingleShot(false);
-    connect(updateTimer, SIGNAL(timeout()), this, SLOT(tryUpdate()));
+    connect(updateTimer, &QTimer::timeout, this, &UpdateTask::tryUpdate);
     timeoutTimer = new QTimer();
     timeoutTimer->setSingleShot(true);
-    connect(timeoutTimer, SIGNAL(timeout()), this, SLOT(onTimeout()));
+    connect(timeoutTimer, &QTimer::timeout, this, &UpdateTask::onTimeout);
 
     //Set the working directory
     preferences = Preferences::instance();
@@ -70,8 +70,8 @@ void UpdateTask::startUpdateThread()
 
     updateFolder.setPath(basePath + QDir::separator() + Preferences::UPDATE_FOLDER_NAME);
     m_WebCtrl = new QNetworkAccessManager();
-    connect(m_WebCtrl, SIGNAL(finished(QNetworkReply*)), this, SLOT(downloadFinished(QNetworkReply*)));
-    connect(m_WebCtrl, SIGNAL(proxyAuthenticationRequired(const QNetworkProxy&, QAuthenticator*)), this, SLOT(onProxyAuthenticationRequired(const QNetworkProxy&, QAuthenticator*)));
+    connect(m_WebCtrl, &QNetworkAccessManager::finished, this, &UpdateTask::downloadFinished);
+    connect(m_WebCtrl, &QNetworkAccessManager::proxyAuthenticationRequired, this, &UpdateTask::onProxyAuthenticationRequired);
 
     string updatePublicKey = Preferences::UPDATE_PUBLIC_KEY;
     QString updatePubKeyEnv = qEnvironmentVariable("MEGA_UPDATE_PUBLIC_KEY");
@@ -83,7 +83,7 @@ void UpdateTask::startUpdateThread()
     signatureChecker = new MegaHashSignature(updatePublicKey.c_str());
 
     updateTimer->start(Preferences::UPDATE_RETRY_INTERVAL_SECS*1000);
-    QTimer::singleShot(Preferences::UPDATE_INITIAL_DELAY_SECS*1000, this, SLOT(tryUpdate()));
+    QTimer::singleShot(Preferences::UPDATE_INITIAL_DELAY_SECS*1000, this, &UpdateTask::tryUpdate);
 }
 
 void UpdateTask::tryUpdate()
@@ -105,8 +105,8 @@ void UpdateTask::onTimeout()
     timeoutTimer->stop();
     delete m_WebCtrl;
     m_WebCtrl = new QNetworkAccessManager();
-    connect(m_WebCtrl, SIGNAL(finished(QNetworkReply*)), this, SLOT(downloadFinished(QNetworkReply*)));
-    connect(m_WebCtrl, SIGNAL(proxyAuthenticationRequired(const QNetworkProxy&, QAuthenticator*)), this, SLOT(onProxyAuthenticationRequired(const QNetworkProxy&, QAuthenticator*)));
+    connect(m_WebCtrl, &QNetworkAccessManager::finished, this, &UpdateTask::downloadFinished);
+    connect(m_WebCtrl, &QNetworkAccessManager::proxyAuthenticationRequired, this, &UpdateTask::onProxyAuthenticationRequired);
 
     postponeUpdate();
 }

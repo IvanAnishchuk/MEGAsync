@@ -325,15 +325,17 @@ public slots:
 private:
     bool hasPendingGetUserDataRequest() const;
 
+public slots:
+    void PSAseen(int id);
+    void cancelScanningStage();
+
 private slots:
     void openFolderPathFromExternal(QString path);
     void registerUserActivity();
-    void PSAseen(int id);
     void onSyncModelUpdated(std::shared_ptr<SyncSettings> syncSettings);
     void onTransfersModelUpdate();
 
     void startingUpload();
-    void cancelScanningStage();
 
 protected slots:
     void onUploadsCheckedAndReady(std::shared_ptr<ConflictTypes> checkedUploads);

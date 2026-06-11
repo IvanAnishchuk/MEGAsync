@@ -1,5 +1,6 @@
 #include "PermissionsDialog.h"
 
+#include "PermissionsWidget.h"
 #include "ui_PermissionsDialog.h"
 
 #include <QDebug>
@@ -15,11 +16,11 @@ PermissionsDialog::PermissionsDialog(QWidget *parent) :
 
     ui->wFileOwner->configurePermissions(PermissionsWidget::ENABLED_EXECUTION);
 
-    connect(ui->wFileOwner, SIGNAL(onPermissionChanged()), this, SLOT(permissionsChanged()));
-    connect(ui->wFileGroup, SIGNAL(onPermissionChanged()), this, SLOT(permissionsChanged()));
-    connect(ui->wFilePublic, SIGNAL(onPermissionChanged()), this, SLOT(permissionsChanged()));
-    connect(ui->wFolderGroup, SIGNAL(onPermissionChanged()), this, SLOT(permissionsChanged()));
-    connect(ui->wFolderPublic, SIGNAL(onPermissionChanged()), this, SLOT(permissionsChanged()));
+    connect(ui->wFileOwner, &PermissionsWidget::onPermissionChanged, this, &PermissionsDialog::permissionsChanged);
+    connect(ui->wFileGroup, &PermissionsWidget::onPermissionChanged, this, &PermissionsDialog::permissionsChanged);
+    connect(ui->wFilePublic, &PermissionsWidget::onPermissionChanged, this, &PermissionsDialog::permissionsChanged);
+    connect(ui->wFolderGroup, &PermissionsWidget::onPermissionChanged, this, &PermissionsDialog::permissionsChanged);
+    connect(ui->wFolderPublic, &PermissionsWidget::onPermissionChanged, this, &PermissionsDialog::permissionsChanged);
 
     // Folder owner is fixed at 7; group and public are octal digits.
     auto* folderValidator =

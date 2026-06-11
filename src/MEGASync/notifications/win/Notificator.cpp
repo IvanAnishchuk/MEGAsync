@@ -39,7 +39,7 @@ Notificator::Notificator(const QString &programName, QSystemTrayIcon *trayicon, 
     WinToast::instance()->setAppName(L"MEGAsync");
     WinToast::instance()->setAppUserModelId(L"MegaLimited.MEGAsync");
     WinToast::instance()->initialize();
-    connect(mTrayIcon, SIGNAL(messageClicked()), this, SLOT(onMessageClicked()));
+    connect(mTrayIcon, &QSystemTrayIcon::messageClicked, this, &Notificator::onMessageClicked);
 }
 
 void Notificator::notifySystray(Class cls, const QString &title, const QString &text, int millisTimeout, bool forceQt)

@@ -16,7 +16,7 @@ VerifyLockMessage::VerifyLockMessage(QWidget *parent) :
     m_ui->setupUi(this);
 
     regenerateUI();
-    connect(static_cast<MegaApplication *>(qApp), SIGNAL(unblocked()), this, SLOT(close()));
+    connect(static_cast<MegaApplication *>(qApp), &MegaApplication::unblocked, this, &VerifyLockMessage::close);
     connect(m_ui->bWhySeenThis,
             &TokenizableToolButton::clicked,
             this,
