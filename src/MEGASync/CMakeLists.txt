@@ -78,7 +78,8 @@ set_target_properties(MEGAsync
 )
 
 
-find_package(Qt5 REQUIRED COMPONENTS Widgets Core Gui Network Qml Quick QuickWidgets LinguistTools)
+find_package(Qt5 REQUIRED COMPONENTS Widgets Core Gui Network Qml Quick QuickWidgets)
+find_package(Qt5LinguistTools REQUIRED)
 qt5_create_translation(QM_OUTPUT ${CMAKE_CURRENT_SOURCE_DIR} gui/translations/translation.source.ts
     OPTIONS -locations none -no-ui-lines -no-obsolete)
 
@@ -87,6 +88,7 @@ add_custom_target(generate_ts DEPENDS ${QM_OUTPUT})
 add_dependencies(MEGAsync generate_ts)
 
 target_include_directories(MEGAsync PRIVATE ${CMAKE_CURRENT_LIST_DIR})
+target_include_directories(MEGAsync PRIVATE ${CMAKE_CURRENT_LIST_DIR}/mega/bindings/qt)
 
 set(ExecutableTarget MEGAsync)
 
@@ -103,6 +105,7 @@ include(UserAttributesRequests/userattributesrequests.cmake)
 
 target_compile_definitions(MEGAsync
     PUBLIC
+    __STDC_FORMAT_MACROS
     QT_NO_CAST_FROM_ASCII QT_NO_CAST_TO_ASCII
     $<$<CONFIG:Debug>:LOG_TO_STDOUT LOG_TO_LOGGER CREATE_COMPATIBLE_MINIDUMPS>
     $<$<BOOL:${WIN32}>:PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN UNICODE>
@@ -112,7 +115,6 @@ target_compile_definitions(MEGAsync
 
 # Load and link needed libraries for the Desktop App target
 if(USE_BREAKPAD)
-    find_package(unofficial-breakpad CONFIG REQUIRED)
 
     if(NOT DEFINED CACHE{CRASH_BACKEND_URL})
         set(CRASH_BACKEND_URL "" CACHE STRING "Crash backend URL")
@@ -136,17 +138,18 @@ else()
     find_package(Qt5 REQUIRED COMPONENTS Svg)
 endif()
 
+find_package(sdklib REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(breakpad IMPORTED_TARGET breakpad breakpad-client)
 message(STATUS "Building the MEGA Desktop App with Qt v${Qt5_VERSION} from ${Qt5_DIR}")
 
 target_link_libraries(MEGAsync
     PUBLIC
     MEGA::SDKlib
-    MEGA::SDKQtBindings
+    SDKQtBindings
     $<$<BOOL:${WIN32}>:Qt5::WinExtras>
     $<$<BOOL:${APPLE}>:Qt5::MacExtras>
     $<$<BOOL:${UNIX}>:Qt5::Svg>
-    $<$<BOOL:${USE_BREAKPAD}>:unofficial::breakpad::libbreakpad>
-    $<$<BOOL:${USE_BREAKPAD}>:unofficial::breakpad::libbreakpad_client>
     Qt5::Widgets
     Qt5::Core
     Qt5::Gui
@@ -154,6 +157,8 @@ target_link_libraries(MEGAsync
     Qt5::Qml
     Qt5::Quick
     Qt5::QuickWidgets
+    $<$<BOOL:${USE_BREAKPAD}>:PkgConfig::breakpad>
+    z
 )
 
 ## Adjust compilation flags for warnings and errors ##
@@ -189,13 +194,6 @@ if (UNIX AND NOT APPLE)
 
     set(vcpkg_lib_folder "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/$<$<CONFIG:Debug>:debug/>lib/")
 
-    install(DIRECTORY "${vcpkg_lib_folder}"
-        TYPE LIB # In CMAKE_INSTALL_LIBDIR directory
-        FILES_MATCHING
-        PATTERN "*.so*"
-        PATTERN "manual-link" EXCLUDE
-        PATTERN "pkgconfig" EXCLUDE
-    )
 
     if(DEPLOY_QT_LIBRARIES)
         include(desktopapp_deploy_qt)
