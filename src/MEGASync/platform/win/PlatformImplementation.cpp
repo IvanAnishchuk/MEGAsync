@@ -13,7 +13,6 @@
 #include <Shlobj.h>
 #include <Shlwapi.h>
 
-#include <QDesktopWidget>
 #include <QHostInfo>
 #include <QOperatingSystemVersion>
 #include <QScreen>
