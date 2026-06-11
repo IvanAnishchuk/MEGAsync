@@ -413,11 +413,6 @@ int main(int argc, char *argv[])
                                  QStringLiteral("auto screen scale factor disabled because of "
                                                 "QT_AUTO_SCREEN_SCALE_FACTOR set to 0"));
     }
-    else
-    {
-        QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
-        QCoreApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
-    }
 #endif
 
 #ifdef Q_OS_MACOS
@@ -552,8 +547,6 @@ int main(int argc, char *argv[])
     {
         MegaApi::log(MegaApi::LOG_LEVEL_WARNING, "Error setting QT_SSL_USE_TEMPORARY_KEYCHAIN vble");
     }
-
-    app.setAttribute(Qt::AA_UseHighDpiPixmaps);
 #endif
 
     QDir dataDir(app.applicationDataPath());
