@@ -2,10 +2,12 @@
 
 #include "AccountDetailsDialog.h"
 #include "AccountDetailsManager.h"
+#include "AlertFilterType.h"
 #include "AppState.h"
 #include "CreateRemoveBackupsManager.h"
 #include "CreateRemoveSyncsManager.h"
 #include "DialogOpener.h"
+#include "FilterAlertWidget.h"
 #include "MegaApplication.h"
 #include "offer/OfferComponent.h"
 #include "Platform.h"
@@ -18,6 +20,7 @@
 #include "TokenParserWidgetManager.h"
 #include "TransferManager.h"
 #include "TransferQuota.h"
+#include "TransfersSummaryQuickWidget.h"
 #include "ui_InfoDialog.h"
 #include "UpsellController.h"
 #include "UserMessageController.h"
@@ -108,19 +111,19 @@ InfoDialog::InfoDialog(MegaApplication* app, QWidget* parent, InfoDialog* olddia
 
     filterMenu = new FilterAlertWidget(this);
     connect(filterMenu,
-            SIGNAL(filterClicked(MessageType)),
+            &FilterAlertWidget::filterClicked,
             this,
-            SLOT(applyFilterOption(MessageType)));
+            &InfoDialog::applyFilterOption);
 
     setUnseenNotifications(0);
 
-    connect(ui->bTransferManager, SIGNAL(pauseResumeClicked()), this, SLOT(pauseResumeClicked()));
+    connect(ui->bTransferManager, &TransfersSummaryQuickWidget::pauseResumeClicked, this, &InfoDialog::pauseResumeClicked);
     connect(ui->bTransferManager,
-            SIGNAL(transferManagerClicked()),
+            &TransfersSummaryQuickWidget::transferManagerClicked,
             this,
-            SLOT(on_bTransferManager_clicked()));
+            &InfoDialog::on_bTransferManager_clicked);
 
-    connect(ui->wSortNotifications, SIGNAL(clicked()), this, SLOT(onActualFilterClicked()));
+    connect(ui->wSortNotifications, &AlertFilterType::clicked, this, &InfoDialog::onActualFilterClicked);
 
     connect(app->getTransfersModel(),
             &TransfersModel::transfersCountUpdated,
@@ -233,11 +236,11 @@ InfoDialog::InfoDialog(MegaApplication* app, QWidget* parent, InfoDialog* olddia
 
     actualAccountType = -1;
 
-    connect(mSyncInfo, SIGNAL(syncDisabledListUpdated()), this, SLOT(updateDialogState()));
+    connect(mSyncInfo, &SyncInfo::syncDisabledListUpdated, this, &InfoDialog::updateDialogState);
 
-    connect(ui->wPSA, SIGNAL(PSAseen(int)), app, SLOT(PSAseen(int)), Qt::QueuedConnection);
+    connect(ui->wPSA, &PSAwidget::PSAseen, app, &MegaApplication::PSAseen, Qt::QueuedConnection);
 
-    connect(ui->sTabs, SIGNAL(currentChanged(int)), this, SLOT(sTabsChanged(int)), Qt::QueuedConnection);
+    connect(ui->sTabs, &QStackedWidget::currentChanged, this, &InfoDialog::sTabsChanged, Qt::QueuedConnection);
 
     on_tTransfers_clicked();
 
@@ -251,7 +254,7 @@ InfoDialog::InfoDialog(MegaApplication* app, QWidget* parent, InfoDialog* olddia
     overlay->show();
 
     connect(overlay, &OverlayWidget::clicked, this, &InfoDialog::onOverlayClicked);
-    connect(this, SIGNAL(openTransferManager(int)), app, SLOT(externalOpenTransferManager(int)));
+    connect(this, &InfoDialog::openTransferManager, app, &MegaApplication::externalOpenTransferManager);
 
     if (mPreferences->logged())
     {

@@ -63,7 +63,7 @@ ExtServer::ExtServer(MegaApplication* app):
         return;
     }
 
-    connect(m_localServer, SIGNAL(newConnection()), this, SLOT(acceptConnection()),Qt::QueuedConnection);
+    connect(m_localServer, &QLocalServer::newConnection, this, &ExtServer::acceptConnection, Qt::QueuedConnection);
 }
 
 ExtServer::~ExtServer()
@@ -103,8 +103,8 @@ void ExtServer::acceptConnection()
         if (!client)
             return;
 
-        connect(client, SIGNAL(readyRead()), this, SLOT(onClientData()));
-        connect(client, SIGNAL(disconnected()), this, SLOT(onClientDisconnected()));
+        connect(client, &QLocalSocket::readyRead, this, &ExtServer::onClientData);
+        connect(client, &QLocalSocket::disconnected, this, &ExtServer::onClientDisconnected);
 
         m_clients.append(client);
     }

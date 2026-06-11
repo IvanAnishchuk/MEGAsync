@@ -46,10 +46,10 @@ public:
     {
     #if defined(WIN32)
         // waiting one second means we don't cause the window to be resized multiple times when dragged from one screen to another with a different scaling
-        QTimer::singleShot(1000, this, SLOT(forceRedraw()));
+        QTimer::singleShot(1000, this, [this]() { forceRedraw(); });
     #elif defined(Q_OS_LINUX)
         // in linux multiple resizes seems more or less bearable, whereas the 1s delay appears buggy when moving between screens
-        QTimer::singleShot(100, this, SLOT(forceRedraw()));
+        QTimer::singleShot(100, this, [this]() { forceRedraw(); });
     #endif
     }
 

@@ -22,7 +22,7 @@ PSAwidget::PSAwidget(QWidget* parent):
     animationGroup = new QParallelAnimationGroup();
     animationGroup->addAnimation(minHeightAnimation);
     animationGroup->addAnimation(maxHeightAnimation);
-    connect(animationGroup, SIGNAL(finished()), this, SLOT(onAnimationFinished()));
+    connect(animationGroup, &QParallelAnimationGroup::finished, this, &PSAwidget::onAnimationFinished);
 
     ui->pPSA->hide();
     ui->sWidget->hide();

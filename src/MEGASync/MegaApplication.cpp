@@ -197,12 +197,12 @@ MegaApplication::MegaApplication(int& argc, char** argv):
 
 #endif
 
-    connect(this, SIGNAL(blocked()), this, SLOT(onBlocked()));
-    connect(this, SIGNAL(unblocked()), this, SLOT(onUnblocked()));
+    connect(this, &MegaApplication::blocked, this, &MegaApplication::onBlocked);
+    connect(this, &MegaApplication::unblocked, this, &MegaApplication::onUnblocked);
 
 #ifdef _WIN32
-    connect(this, SIGNAL(screenAdded(QScreen*)), this, SLOT(changeDisplay(QScreen*)));
-    connect(this, SIGNAL(screenRemoved(QScreen*)), this, SLOT(changeDisplay(QScreen*)));
+    connect(this, &MegaApplication::screenAdded, this, &MegaApplication::changeDisplay);
+    connect(this, &MegaApplication::screenRemoved, this, &MegaApplication::changeDisplay);
 #endif
 
     setQuitOnLastWindowClosed(false);
@@ -454,8 +454,8 @@ void MegaApplication::initialize()
     QDesktopServices::setUrlHandler(SCHEME_LOCAL_URL, this, "handleLocalPath");
 
     preferences = Preferences::instance();
-    connect(preferences.get(), SIGNAL(stateChanged()), this, SLOT(changeState()));
-    connect(preferences.get(), SIGNAL(updated(int)), this, SLOT(showUpdatedMessage(int)),
+    connect(preferences.get(), &Preferences::stateChanged, this, &MegaApplication::changeState);
+    connect(preferences.get(), &Preferences::updated, this, &MegaApplication::showUpdatedMessage,
             Qt::DirectConnection); // Use direct connection to make sure 'updated' and 'prevVersions' are set as needed
     preferences->initialize(dataPath);
 
@@ -669,12 +669,12 @@ void MegaApplication::initialize()
     connect(mTransferQuota.get(), &TransferQuota::waitTimeIsOver, this, &MegaApplication::updateStatesAfterTransferOverQuotaTimeHasExpired);
 
     periodicTasksTimer = new QTimer(this);
-    connect(periodicTasksTimer, SIGNAL(timeout()), this, SLOT(periodicTasks()));
+    connect(periodicTasksTimer, &QTimer::timeout, this, &MegaApplication::periodicTasks);
     periodicTasksTimer->start(Preferences::STATE_REFRESH_INTERVAL_MS);
 
     networkCheckTimer = new QTimer(this);
     networkCheckTimer->start(Preferences::NETWORK_REFRESH_INTERVAL_MS);
-    connect(networkCheckTimer, SIGNAL(timeout()), this, SLOT(checkNetworkInterfaces()));
+    connect(networkCheckTimer, &QTimer::timeout, this, qOverload<>(&MegaApplication::checkNetworkInterfaces));
 
     // SDK locker code for testing purposes
     if (Preferences::MUTEX_STEALER_MS && Preferences::MUTEX_STEALER_PERIOD_MS)
@@ -697,9 +697,9 @@ void MegaApplication::initialize()
 
     infoDialogTimer = new QTimer(this);
     infoDialogTimer->setSingleShot(true);
-    connect(infoDialogTimer, SIGNAL(timeout()), this, SLOT(showInfoDialog()));
+    connect(infoDialogTimer, &QTimer::timeout, this, &MegaApplication::showInfoDialog);
 
-    connect(this, SIGNAL(aboutToQuit()), this, SLOT(cleanAll()));
+    connect(this, &MegaApplication::aboutToQuit, this, &MegaApplication::cleanAll);
 
     if (preferences->logged() && preferences->getGlobalPaused())
     {
@@ -718,7 +718,7 @@ void MegaApplication::initialize()
             fappShowInterfacePath.close();
         }
         watcher->addPath(appShowInterfacePath);
-        connect(watcher, SIGNAL(fileChanged(QString)), this, SLOT(showInterface(QString)));
+        connect(watcher, &QFileSystemWatcher::fileChanged, this, &MegaApplication::showInterface);
     }
 
     mTransfersModel = new TransfersModel();
@@ -1119,7 +1119,7 @@ void MegaApplication::start()
         MegaApi::log(MegaApi::LOG_LEVEL_INFO,
                      "MEGA Finder Sync added to system database and enabled");
         Platform::getInstance()->addFileManagerExtensionToSystem();
-        QTimer::singleShot(5000, this, SLOT(enableFinderExt()));
+        QTimer::singleShot(5000, this, &MegaApplication::enableFinderExt);
     }
 #endif
 
@@ -1876,7 +1876,7 @@ void MegaApplication::createTransferManagerDialog()
             Qt::UniqueConnection);
     connect(mTransferQuota.get(), &TransferQuota::sendState,
             mTransferManager.data(), &TransferManager::onTransferQuotaStateChanged);
-    connect(mTransferManager.data(), SIGNAL(cancelScanning()), this, SLOT(cancelScanningStage()));
+    connect(mTransferManager.data(), &TransferManager::cancelScanning, this, &MegaApplication::cancelScanningStage);
     scanStageController.updateReference(mTransferManager);
 
     emit meaningfulInteraction();
@@ -2664,8 +2664,8 @@ void MegaApplication::createInfoDialog()
             infoDialog.data(), &InfoDialog::enableTransferOverquotaAlert);
     connect(mTransferQuota.get(), &TransferQuota::almostOverQuotaMessageNeedsToBeShown,
             infoDialog.data(), &InfoDialog::enableTransferAlmostOverquotaAlert);
-    connect(infoDialog, SIGNAL(cancelScanning()),
-            this, SLOT(cancelScanningStage()));
+    connect(infoDialog, &InfoDialog::cancelScanning,
+            this, &MegaApplication::cancelScanningStage);
     connect(this, &MegaApplication::addBackup,
             infoDialog.data(), &InfoDialog::onAddBackup);
     connect(mUserMessageController.get(), &UserMessageController::unseenAlertsChanged,
@@ -3583,18 +3583,18 @@ void MegaApplication::startUpdateTask()
         updateTask = new UpdateTask(megaApi, MegaApplication::applicationDirPath(), isPublic);
         updateTask->moveToThread(updateThread);
 
-        connect(this, SIGNAL(startUpdaterThread()), updateTask, SLOT(startUpdateThread()), Qt::UniqueConnection);
-        connect(this, SIGNAL(tryUpdate()), updateTask, SLOT(checkForUpdates()), Qt::UniqueConnection);
-        connect(this, SIGNAL(installUpdate()), updateTask, SLOT(installUpdate()), Qt::UniqueConnection);
+        connect(this, &MegaApplication::startUpdaterThread, updateTask, &UpdateTask::startUpdateThread, Qt::UniqueConnection);
+        connect(this, &MegaApplication::tryUpdate, updateTask, &UpdateTask::checkForUpdates, Qt::UniqueConnection);
+        connect(this, &MegaApplication::installUpdate, updateTask, &UpdateTask::installUpdate, Qt::UniqueConnection);
 
-        connect(updateTask, SIGNAL(updateCompleted()), this, SLOT(onUpdateCompleted()), Qt::UniqueConnection);
-        connect(updateTask, SIGNAL(updateAvailable(bool)), this, SLOT(onUpdateAvailable(bool)), Qt::UniqueConnection);
-        connect(updateTask, SIGNAL(installingUpdate(bool)), this, SLOT(onInstallingUpdate(bool)), Qt::UniqueConnection);
-        connect(updateTask, SIGNAL(updateNotFound(bool)), this, SLOT(onUpdateNotFound(bool)), Qt::UniqueConnection);
-        connect(updateTask, SIGNAL(updateError()), this, SLOT(onUpdateError()), Qt::UniqueConnection);
+        connect(updateTask, &UpdateTask::updateCompleted, this, &MegaApplication::onUpdateCompleted, Qt::UniqueConnection);
+        connect(updateTask, &UpdateTask::updateAvailable, this, &MegaApplication::onUpdateAvailable, Qt::UniqueConnection);
+        connect(updateTask, &UpdateTask::installingUpdate, this, &MegaApplication::onInstallingUpdate, Qt::UniqueConnection);
+        connect(updateTask, &UpdateTask::updateNotFound, this, &MegaApplication::onUpdateNotFound, Qt::UniqueConnection);
+        connect(updateTask, &UpdateTask::updateError, this, &MegaApplication::onUpdateError, Qt::UniqueConnection);
 
-        connect(updateThread, SIGNAL(finished()), updateTask, SLOT(deleteLater()), Qt::UniqueConnection);
-        connect(updateThread, SIGNAL(finished()), updateThread, SLOT(deleteLater()), Qt::UniqueConnection);
+        connect(updateThread, &QThread::finished, updateTask, &QObject::deleteLater, Qt::UniqueConnection);
+        connect(updateThread, &QThread::finished, updateThread, &QObject::deleteLater, Qt::UniqueConnection);
 
         updateThread->start();
         emit startUpdaterThread();
@@ -5142,7 +5142,7 @@ void MegaApplication::shellExport(QQueue<QString> newExportQueue)
     }
 
     ExportProcessor *processor = new ExportProcessor(megaApi, newExportQueue);
-    connect(processor, SIGNAL(onRequestLinksFinished()), this, SLOT(onRequestLinksFinished()));
+    connect(processor, &ExportProcessor::onRequestLinksFinished, this, &MegaApplication::onRequestLinksFinished);
     processor->requestLinks();
     exportOps++;
 }
@@ -5174,7 +5174,7 @@ void MegaApplication::exportNodes(QList<MegaHandle> exportList, QStringList extr
 
     this->extraLinks.append(extraLinks);
     ExportProcessor *processor = new ExportProcessor(megaApi, exportList);
-    connect(processor, SIGNAL(onRequestLinksFinished()), this, SLOT(onRequestLinksFinished()));
+    connect(processor, &ExportProcessor::onRequestLinksFinished, this, &MegaApplication::onRequestLinksFinished);
     processor->requestLinks();
     exportOps++;
 }

@@ -15,7 +15,7 @@ StatusInfo::StatusInfo(QWidget *parent) :
     mScanningTimer.setSingleShot(false);
     mScanningTimer.setInterval(60);
     mScanningAnimationIndex = 1;
-    connect(&mScanningTimer, SIGNAL(timeout()), this, SLOT(scanningAnimationStep()));
+    connect(&mScanningTimer, &QTimer::timeout, this, &StatusInfo::scanningAnimationStep);
     ui->bIconState->setCursor(Qt::ArrowCursor);
 }
 

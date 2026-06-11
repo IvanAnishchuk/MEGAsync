@@ -76,7 +76,7 @@ void WaitingSpinnerWidget::initialize() {
     _startTime = 0;
 
     _timer = new QTimer(this);
-    connect(_timer, SIGNAL(timeout()), this, SLOT(rotate()));
+    connect(_timer, &QTimer::timeout, this, &WaitingSpinnerWidget::rotate);
     updateSize();
     updateTimer();
     hide();
