@@ -13,7 +13,7 @@
 #include <QScreen>
 #include <QSet>
 #include <QVariantMap>
-#include <QX11Info>
+#include <QGuiApplication>
 #include <sys/statvfs.h>
 
 #ifndef QT_NO_DBUS
@@ -509,14 +509,17 @@ QString PlatformImplementation::getWindowManagerName()
 
     if (!cached)
     {
-        if (QX11Info::isPlatformX11())
+        if (QGuiApplication::platformName() == QLatin1String("xcb"))
         {
             const int maxLen = 1024;
-            const auto connection = QX11Info::connection();
-            const auto appRootWindow = static_cast<xcb_window_t>(QX11Info::appRootWindow());
-
+            auto *x11app = qApp->nativeInterface<QNativeInterface::QX11Application>();
+            xcb_connection_t *connection = x11app ? x11app->connection() : nullptr;
+            xcb_window_t appRootWindow = 0;
             if (connection != nullptr)
             {
+                const xcb_setup_t *setup = xcb_get_setup(connection);
+                xcb_screen_iterator_t iter = xcb_setup_roots_iterator(setup);
+                appRootWindow = iter.data ? iter.data->root : 0;
                 auto wmCheckAtom = getAtom(connection, "_NET_SUPPORTING_WM_CHECK");
                 // Get window manager
                 auto reply = xcb_get_property_reply(connection,

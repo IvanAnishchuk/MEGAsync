@@ -31,7 +31,6 @@
 #include <QHelpEvent>
 #include <QRect>
 #include <QScrollBar>
-#include <QSignalMapper>
 #include <QTimer>
 #include <QToolTip>
 #include <QUrl>

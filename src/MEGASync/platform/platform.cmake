@@ -121,12 +121,11 @@ elseif (APPLE)
         "-framework IOKit"
     )
 else ()
-    find_package(Qt5 REQUIRED COMPONENTS X11Extras DBus)
+    find_package(Qt6 REQUIRED COMPONENTS DBus)
     target_link_libraries(${ExecutableTarget}
         PRIVATE
-        Qt5::X11Extras
         xcb
-        Qt5::DBus
+        Qt6::DBus
     )
     target_compile_definitions(${ExecutableTarget}
         PUBLIC
