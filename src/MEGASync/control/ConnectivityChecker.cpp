@@ -12,11 +12,11 @@ ConnectivityChecker::ConnectivityChecker(const QUrl& testURL, QObject* parent):
     timer = new QTimer(this);
     timer->setSingleShot(true);
 
-    connect(timer, SIGNAL(timeout()), this, SLOT(onTestTimeout()));
-    connect(networkAccess, SIGNAL(finished(QNetworkReply*)),
-            this, SLOT(onTestFinished(QNetworkReply*)));
-    connect(networkAccess, SIGNAL(proxyAuthenticationRequired(const QNetworkProxy&, QAuthenticator*)),
-            this, SLOT(onProxyAuthenticationRequired(const QNetworkProxy&, QAuthenticator*)));
+    connect(timer, &QTimer::timeout, this, &ConnectivityChecker::onTestTimeout);
+    connect(networkAccess, &QNetworkAccessManager::finished,
+            this, &ConnectivityChecker::onTestFinished);
+    connect(networkAccess, &QNetworkAccessManager::proxyAuthenticationRequired,
+            this, &ConnectivityChecker::onProxyAuthenticationRequired);
 
     this->method = METHOD_GET;
     this->reply = NULL;

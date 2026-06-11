@@ -11,10 +11,10 @@ MacXSystemServiceTask::MacXSystemServiceTask(MegaApplication *receiver)
     listener = [[MEGAService alloc] initWithDelegate:this];
 
     MegaApi::log(MegaApi::LOG_LEVEL_INFO, "MEGA service starting...");
-    connect(this, SIGNAL(newUploadQueue(QQueue<QString>)), receiver, SLOT(shellUpload(QQueue<QString>)));
-    connect(this, SIGNAL(newExportQueue(QQueue<QString>)), receiver, SLOT(shellExport(QQueue<QString>)));
-    connect(this, SIGNAL(addSyncFolder(QString)), receiver, SLOT(shellSync(QString)));
-    connect(this, SIGNAL(addBackupFolders(QStringList)), receiver, SLOT(shellBackup(QStringList)));
+    connect(this, &MacXSystemServiceTask::newUploadQueue, receiver, &MegaApplication::shellUpload);
+    connect(this, &MacXSystemServiceTask::newExportQueue, receiver, &MegaApplication::shellExport);
+    connect(this, &MacXSystemServiceTask::addSyncFolder, receiver, &MegaApplication::shellSync);
+    connect(this, &MacXSystemServiceTask::addBackupFolders, receiver, &MegaApplication::shellBackup);
 
 }
 

@@ -70,8 +70,8 @@ void HTTPServer::incomingConnection(qintptr socket)
     auto preferences = Preferences::instance();
     QTcpSocket* s = new QTcpSocket(this);
 
-    connect(s, SIGNAL(readyRead()), this, SLOT(readClient()));
-    connect(s, SIGNAL(disconnected()), this, SLOT(discardClient()));
+    connect(s, &QTcpSocket::readyRead, this, &HTTPServer::readClient);
+    connect(s, &QTcpSocket::disconnected, this, &HTTPServer::discardClient);
 
     s->setSocketDescriptor(socket);
     requests.insert(s, new HTTPRequest());
