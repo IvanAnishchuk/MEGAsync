@@ -25,7 +25,8 @@ bool MegaDelegateHoverManager::eventFilter(QObject *watched, QEvent *event)
     {
         if(auto mouseEvent = dynamic_cast<QMouseEvent*>(event))
         {
-            auto index = mView->indexAt(mouseEvent->pos());
+            const QPoint mousePos = mouseEvent->position().toPoint();
+            auto index = mView->indexAt(mousePos);
 
             if(mCurrentIndex.row() != index.row()
                     || mCurrentIndex.parent() != index.parent())
@@ -35,7 +36,7 @@ bool MegaDelegateHoverManager::eventFilter(QObject *watched, QEvent *event)
                 sendEvent(MegaDelegateHoverEvent::Enter);
             }
 
-            sendEvent(MegaDelegateHoverEvent::MouseMove, mouseEvent->pos());
+            sendEvent(MegaDelegateHoverEvent::MouseMove, mousePos);
         }
         else
         {
@@ -43,7 +44,7 @@ bool MegaDelegateHoverManager::eventFilter(QObject *watched, QEvent *event)
             {
                 if(auto enterEvent = dynamic_cast<QEnterEvent*>(event))
                 {
-                    mCurrentIndex = mView->indexAt(enterEvent->pos());
+                    mCurrentIndex = mView->indexAt(enterEvent->position().toPoint());
                     sendEvent(MegaDelegateHoverEvent::Enter);
                 }
             }
