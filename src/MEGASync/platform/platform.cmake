@@ -152,11 +152,11 @@ if (UNIX AND NOT APPLE AND NOT DontUseResources)
 
    # Install app icons
    install(DIRECTORY platform/linux/data/icons
-       DESTINATION "${CMAKE_INSTALL_BINDIR}/../share"
+       DESTINATION "${CMAKE_INSTALL_DATADIR}"
    )
    # Install .desktop
    install(FILES platform/linux/data/megasync.desktop
-       DESTINATION "${CMAKE_INSTALL_BINDIR}/../share/applications"
+       DESTINATION "${CMAKE_INSTALL_DATADIR}/applications"
    )
 
 endif()

@@ -504,66 +504,66 @@ if (UNIX AND NOT APPLE)
     # Install tray icons and resources for Linux
 
     # color
-    set(HICOLOR "share/icons/hicolor/scalable/status")
+    set(HICOLOR "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/status")
     install(FILES gui/images/synching.svg RENAME megasynching.svg
-        DESTINATION "${CMAKE_INSTALL_BINDIR}/../${HICOLOR}"
+        DESTINATION "${HICOLOR}"
     )
     install(FILES gui/images/warning.svg RENAME megawarning.svg
-        DESTINATION "${CMAKE_INSTALL_BINDIR}/../${HICOLOR}"
+        DESTINATION "${HICOLOR}"
     )
     install(FILES gui/images/alert.svg RENAME megaalert.svg
-        DESTINATION "${CMAKE_INSTALL_BINDIR}/../${HICOLOR}"
+        DESTINATION "${HICOLOR}"
     )
     install(FILES gui/images/paused.svg RENAME megapaused.svg
-        DESTINATION "${CMAKE_INSTALL_BINDIR}/../${HICOLOR}"
+        DESTINATION "${HICOLOR}"
     )
     install(FILES gui/images/logging.svg RENAME megalogging.svg
-        DESTINATION "${CMAKE_INSTALL_BINDIR}/../${HICOLOR}"
+        DESTINATION "${HICOLOR}"
     )
     install(FILES gui/images/uptodate.svg RENAME megauptodate.svg
-        DESTINATION "${CMAKE_INSTALL_BINDIR}/../${HICOLOR}"
+        DESTINATION "${HICOLOR}"
     )
 
     # mono-dark
-    set(MONOCOLOR "share/icons/ubuntu-mono-dark/status/24")
+    set(MONOCOLOR "${CMAKE_INSTALL_DATADIR}/icons/ubuntu-mono-dark/status/24")
     install(FILES gui/images/synching_clear.svg RENAME megasynching.svg
-        DESTINATION "${CMAKE_INSTALL_BINDIR}/../${MONOCOLOR}"
+        DESTINATION "${MONOCOLOR}"
     )
     install(FILES gui/images/warning_clear.svg RENAME megawarning.svg
-        DESTINATION "${CMAKE_INSTALL_BINDIR}/../${MONOCOLOR}"
+        DESTINATION "${MONOCOLOR}"
     )
     install(FILES gui/images/alert_clear.svg RENAME megaalert.svg
-        DESTINATION "${CMAKE_INSTALL_BINDIR}/../${MONOCOLOR}"
+        DESTINATION "${MONOCOLOR}"
     )
     install(FILES gui/images/paused_clear.svg RENAME megapaused.svg
-        DESTINATION "${CMAKE_INSTALL_BINDIR}/../${MONOCOLOR}"
+        DESTINATION "${MONOCOLOR}"
     )
     install(FILES gui/images/logging_clear.svg RENAME megalogging.svg
-        DESTINATION "${CMAKE_INSTALL_BINDIR}/../${MONOCOLOR}"
+        DESTINATION "${MONOCOLOR}"
     )
     install(FILES gui/images/uptodate_clear.svg RENAME megauptodate.svg
-        DESTINATION "${CMAKE_INSTALL_BINDIR}/../${MONOCOLOR}"
+        DESTINATION "${MONOCOLOR}"
     )
 
     # rcc files
     install(FILES "${CMAKE_CURRENT_BINARY_DIR}/Resources_common.rcc"
-        DESTINATION "${CMAKE_INSTALL_BINDIR}/../share/megasync/resources"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/megasync/resources"
     )
 
     install(FILES "${CMAKE_CURRENT_BINARY_DIR}/Resources_light.rcc"
-        DESTINATION "${CMAKE_INSTALL_BINDIR}/../share/megasync/resources"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/megasync/resources"
     )
 
     install(FILES "${CMAKE_CURRENT_BINARY_DIR}/Resources_dark.rcc"
-        DESTINATION "${CMAKE_INSTALL_BINDIR}/../share/megasync/resources"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/megasync/resources"
     )
 
     install(FILES "${CMAKE_CURRENT_BINARY_DIR}/Resources_qml.rcc"
-        DESTINATION "${CMAKE_INSTALL_BINDIR}/../share/megasync/resources"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/megasync/resources"
     )
 
     install(FILES "${CMAKE_CURRENT_BINARY_DIR}/qml.rcc"
-        DESTINATION "${CMAKE_INSTALL_BINDIR}/../share/megasync/resources"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/megasync/resources"
     )
 
 
