@@ -398,7 +398,11 @@ void MegaApplication::showInterface(QString)
             {
                 // clearing the file content will cause the instance that asked us to show the dialog to exit
                 showFile.close();
-                showFile.open(QIODevice::WriteOnly | QIODevice::Truncate);
+                if (!showFile.open(QIODevice::WriteOnly | QIODevice::Truncate))
+                {
+                    MegaApi::log(MegaApi::LOG_LEVEL_WARNING,
+                                 "Unable to truncate megasync.show");
+                }
                 showFile.close();
             }
         }

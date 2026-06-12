@@ -1613,7 +1613,14 @@ Qt::CaseSensitivity Utilities::isCaseSensitive(const QString& folder)
 void Utilities::createFile(const QDir& path, const QString& filename)
 {
     QFile file(path.absoluteFilePath(filename));
-    file.open(QFile::ReadWrite);
+    if (!file.open(QFile::ReadWrite))
+    {
+        MegaApi::log(MegaApi::LOG_LEVEL_WARNING,
+                     QString::fromUtf8("Unable to create file %1")
+                         .arg(file.fileName())
+                         .toUtf8()
+                         .constData());
+    }
     file.close();
 }
 
