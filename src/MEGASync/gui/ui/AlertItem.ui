@@ -374,7 +374,7 @@ border: none;
             </layout>
            </widget>
            <widget class="QWidget" name="pPaymentInfo">
-            <layout class="QHBoxLayout" name="horizontalLayout_2">
+            <layout class="QHBoxLayout" name="horizontalLayout_6">
              <property name="spacing">
               <number>0</number>
              </property>
