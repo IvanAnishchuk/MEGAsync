@@ -309,12 +309,17 @@ void CircularUsageProgressBar::setOkStateTextColor(const QString& color)
     }
 }
 
-void CircularUsageProgressBar::setFontWeigth(QFont::Weight weight)
+QFont::Weight CircularUsageProgressBar::fontWeight() const
+{
+    return mFontWeight.value_or(font().weight());
+}
+
+void CircularUsageProgressBar::setFontWeight(QFont::Weight weight)
 {
     if (!mFontWeight.has_value() || mFontWeight.value() != weight)
     {
         mFontWeight = weight;
 
-        emit fontWeigthChanged();
+        emit fontWeightChanged();
     }
 }

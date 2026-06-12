@@ -47,11 +47,12 @@ public:
                    setLightFullProgressBarColor NOTIFY colorChanged)
     Q_PROPERTY(QString darkFullProgressBarColors READ getDarkFullProgressBarColor WRITE
                    setDarkFullProgressBarColor NOTIFY colorChanged)
-    Q_PROPERTY(QFont::Weight fontWeigth WRITE setFontWeigth NOTIFY fontWeigthChanged)
+    Q_PROPERTY(
+        QFont::Weight fontWeight READ fontWeight WRITE setFontWeight NOTIFY fontWeightChanged)
 
 signals:
     void colorChanged();
-    void fontWeigthChanged();
+    void fontWeightChanged();
 
 protected:
     void paintEvent(QPaintEvent* event);
@@ -131,7 +132,8 @@ private:
         return {};
     }
 
-    void setFontWeigth(QFont::Weight weight);
+    QFont::Weight fontWeight() const;
+    void setFontWeight(QFont::Weight weight);
 
     int     mPbValue;
     double  mPenWidth;

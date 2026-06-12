@@ -69,7 +69,7 @@ qproperty-darkFullProgressBarColors: #ffF63D6B; /*colorToken.indicator-pink*/
 
 qproperty-okStateTextColor: #ff303233; /*colorToken.text-primary*/
 
-qproperty-fontWeigth: 600;
+qproperty-fontWeight: 600;
 }
 
 #lUsedStorage, #lUsedTransfer
