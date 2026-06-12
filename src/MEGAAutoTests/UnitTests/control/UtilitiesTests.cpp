@@ -43,32 +43,24 @@ TEST_CASE_METHOD(UtilitiesTests, "getQuantityString()")
 
 TEST_CASE_METHOD(UtilitiesTests, "getTimeString()")
 {
-    const auto dayDecorator{
-        std::string{"<span style=\"color:#777777; text-decoration:none;\">d</span>"}};
-    const auto hourDecorator{
-        std::string{"<span style=\"color:#777777; text-decoration:none;\">h</span>"}};
-    const auto minuteDecorator{
-        std::string{"<span style=\"color:#777777; text-decoration:none;\">m</span>"}};
-    const auto secondDecorator{
-        std::string{"<span style=\"color:#777777; text-decoration:none;\">s</span>"}};
     constexpr auto daySeconds{86400};
     constexpr auto hourSeconds{3600};
     constexpr auto minuteSeconds{60};
 
-    auto expected{" 3 " + dayDecorator + " 13 " + hourDecorator};
+    auto expected{std::string{" 3d 13h"}};
     REQUIRE(Utilities::getTimeString((daySeconds * 3) + (13 * hourSeconds)).toStdString() ==
             expected);
 
-    expected = " 1 " + hourDecorator + " 05 " + minuteDecorator;
+    expected = " 1h 05m";
     REQUIRE(Utilities::getTimeString(hourSeconds + (5 * minuteSeconds)).toStdString() == expected);
 
-    expected = " 5 " + minuteDecorator + " 07 " + secondDecorator;
+    expected = " 5m 07s";
     REQUIRE(Utilities::getTimeString((5 * minuteSeconds) + 7).toStdString() == expected);
 
-    expected = "10 " + minuteDecorator + " 07 " + secondDecorator;
+    expected = "10m 07s";
     REQUIRE(Utilities::getTimeString((10 * minuteSeconds) + 7).toStdString() == expected);
 
-    expected = " 5 " + minuteDecorator;
+    expected = " 5m";
     constexpr auto secondsPrecision{false};
     REQUIRE(Utilities::getTimeString((5 * minuteSeconds) + 7, secondsPrecision).toStdString() ==
             expected);
