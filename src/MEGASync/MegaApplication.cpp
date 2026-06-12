@@ -6,8 +6,10 @@
 #include "Avatar.h"
 #include "ChangeLogDialog.h"
 #include "CommonMessages.h"
+#ifdef USE_BREAKPAD
 #include "CrashHandler.h"
 #include "CrashReportDialog.h"
+#endif
 #include "CreateRemoveBackupsManager.h"
 #include "CreateRemoveSyncsManager.h"
 #include "DateTimeFormatter.h"
