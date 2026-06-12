@@ -2,7 +2,7 @@
 #define MEGACATCHREPORTERUTILITIES_H
 
 #define CATCH_CONFIG_EXTERNAL_INTERFACES
-#include <catch.hpp>
+#include <catch2/catch_all.hpp>
 
 #include <map>
 

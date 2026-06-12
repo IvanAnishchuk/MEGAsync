@@ -1,12 +1,10 @@
 cmake_minimum_required(VERSION 3.18)
 cmake_policy(SET CMP0091 NEW)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets Core Gui Network Qml Quick QuickWidgets)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Core Gui Network Qml Quick QuickWidgets StateMachine)
 find_package(sdklib REQUIRED)
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(breakpad REQUIRED IMPORTED_TARGET breakpad breakpad-client)
 
-find_package(Catch2 REQUIRED)
+find_package(Catch2 3 REQUIRED)
 find_package(TrompeLoeil REQUIRED)
 
 #-------------- MEGA Sync unit tests --------------------
@@ -28,7 +26,21 @@ target_compile_definitions(UnitTests
     $<$<BOOL:${ENABLE_ISOLATED_GFX}>:ENABLE_SDK_ISOLATED_GFX>
     $<$<BOOL:${USE_BREAKPAD}>:USE_BREAKPAD>
 )
-target_platform_compile_options(TARGET UnitTests UNIX -D__STDC_FORMAT_MACROS)
+target_platform_compile_options(TARGET UnitTests UNIX -Wall -Wextra -Wconversion -Wno-unused-parameter -D__STDC_FORMAT_MACROS)
+
+# Mirror the desktop-app target's hardening warnings so the test build catches
+# the same issues. Same compiler split as src/MEGASync/CMakeLists.txt.
+if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(UnitTests PRIVATE
+        -Wcast-align -Wcast-qual -Wformat=2 -Wimplicit-fallthrough
+        -Wmisleading-indentation -Wduplicated-cond -Wlogical-op
+        -Wredundant-decls -Wdouble-promotion -Wundef)
+elseif (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    target_compile_options(UnitTests PRIVATE
+        -Wcast-align -Wcast-qual -Wformat=2 -Wundef -Wnewline-eof
+        -Wcomma -Wconditional-uninitialized -Wpessimizing-move
+        -Wredundant-move -Wself-assign -Wover-aligned)
+endif()
 
 set(UNIT_TEST_FILES
     AllMegaIncludes.h
@@ -44,6 +56,8 @@ set(UNIT_TEST_FILES
 )
 
 if(USE_BREAKPAD)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(breakpad REQUIRED IMPORTED_TARGET breakpad breakpad-client)
 
     set(CRASH_BACKEND_URL "$ENV{MEGA_CRASH_BACKEND_URL}" CACHE STRING "Crash backend URL")
     target_compile_definitions(UnitTests PRIVATE CRASH_BACKEND_URL="${CRASH_BACKEND_URL}")
@@ -85,7 +99,7 @@ include(${MegaSyncDir}/UserAttributesRequests/userattributesrequests.cmake)
 
 target_link_libraries(UnitTests
     PRIVATE
-    trompeloeil
+    trompeloeil::trompeloeil
     MEGA::SDKlib
     SDKQtBindings
     $<$<BOOL:${WIN32}>:Qt6::WinExtras>
@@ -99,7 +113,9 @@ target_link_libraries(UnitTests
     Qt6::Qml
     Qt6::Quick
     Qt6::QuickWidgets
+    Qt6::StateMachine
     Catch2::Catch2
+    z
     )
 
 target_include_directories(UnitTests PRIVATE ../3rdparty ${MegaSyncDir})
