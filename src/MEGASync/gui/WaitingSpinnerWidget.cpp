@@ -294,7 +294,7 @@ QColor WaitingSpinnerWidget::currentLineColor(int countDistance,
     const auto distanceThreshold = ceil((totalNrOfLines - 1) * trailFadePerc / 100.0);
     if (countDistance > distanceThreshold)
     {
-        color.setAlphaF(minAlphaF);
+        color.setAlphaF(static_cast<float>(minAlphaF));
     }
     else
     {
@@ -304,7 +304,7 @@ QColor WaitingSpinnerWidget::currentLineColor(int countDistance,
 
         // If alpha is out of bounds, clip it.
         resultAlpha = std::min(1.0, std::max(0.0, resultAlpha));
-        color.setAlphaF(resultAlpha);
+        color.setAlphaF(static_cast<float>(resultAlpha));
     }
     return color;
 }
