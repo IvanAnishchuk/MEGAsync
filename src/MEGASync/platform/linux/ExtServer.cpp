@@ -201,7 +201,8 @@ const char *ExtServer::GetAnswerToRequest(const char *buf)
             {
                 actionString = CommonMessages::createShellExtensionActionLabel(actionString, numFiles, numFolders);
             }
-            strncpy(out, actionString.toUtf8().constData(), BUFSIZE);
+            strncpy(out, actionString.toUtf8().constData(), BUFSIZE - 1);
+            out[BUFSIZE - 1] = '\0';
             break;
         }
         case 'F':
