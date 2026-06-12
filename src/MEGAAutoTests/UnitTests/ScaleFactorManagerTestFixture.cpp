@@ -1,6 +1,6 @@
 #include "ScaleFactorManagerTestFixture.h"
 
-#include <catch.hpp>
+#include <catch2/catch_all.hpp>
 
 ScaleFactorManagerTests::ScaleFactorManagerTests()
 #if defined(_WIN32) || defined(__APPLE__)
