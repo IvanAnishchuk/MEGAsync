@@ -1,7 +1,7 @@
 #ifndef STRINGCONVERSIONS_H
 #define STRINGCONVERSIONS_H
 
-#include "catch/catch.hpp"
+#include <catch2/catch_all.hpp>
 #include "trompeloeil.hpp"
 
 #include <QStringList>
