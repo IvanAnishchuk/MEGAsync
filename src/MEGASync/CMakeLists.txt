@@ -178,9 +178,10 @@ target_platform_compile_options(
     UNIX $<$<CONFIG:Debug>:-ggdb3> -Wall -Wextra -Wconversion -Wno-unused-parameter -D__STDC_FORMAT_MACROS
 )
 
-# Extra warnings verified to build cleanly on this tree. Gated to GCC because
-# that is where they were measured at zero, and several (-Wduplicated-cond,
-# -Wlogical-op, -Wmisleading-indentation, -Wredundant-decls) are GCC-only.
+# Extra warnings verified to build cleanly on this tree. Split by compiler
+# because each set was measured at zero on that compiler and some flags are
+# compiler-specific (GCC: -Wduplicated-cond/-Wlogical-op/-Wmisleading-indentation/
+# -Wredundant-decls; Clang: -Wcomma/-Wconditional-uninitialized/-Wover-aligned/etc.).
 if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     target_compile_options(MEGAsync PRIVATE
         -Wcast-align
@@ -193,6 +194,20 @@ if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         -Wredundant-decls
         -Wdouble-promotion
         -Wundef
+    )
+elseif (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    target_compile_options(MEGAsync PRIVATE
+        -Wcast-align
+        -Wcast-qual
+        -Wformat=2
+        -Wundef
+        -Wnewline-eof
+        -Wcomma
+        -Wconditional-uninitialized
+        -Wpessimizing-move
+        -Wredundant-move
+        -Wself-assign
+        -Wover-aligned
     )
 endif()
 
