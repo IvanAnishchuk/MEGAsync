@@ -35,6 +35,7 @@ set(DESKTOP_APP_CONTROL_HEADERS
     ${CMAKE_CURRENT_LIST_DIR}/SetTypes.h
     ${CMAKE_CURRENT_LIST_DIR}/Utilities.h
     ${CMAKE_CURRENT_LIST_DIR}/Version.h
+    ${CMAKE_CURRENT_LIST_DIR}/WrappedNode.h
     ${CMAKE_CURRENT_LIST_DIR}/gzjoin.h
     ${CMAKE_CURRENT_LIST_DIR}/qrcodegen.h
     ${CMAKE_CURRENT_LIST_DIR}/MegaApiSynchronizedRequest.h
