@@ -1753,14 +1753,7 @@ void TransfersModel::retryTransferByIndex(const QModelIndex& index)
         }
         else
         {
-            if (d->isUpload())
-            {
-                appData = mPreferences->transferIdentifier();
-            }
-            else
-            {
-                appData = mPreferences->transferIdentifier();
-            }
+            appData = mPreferences->transferIdentifier();
         }
 
         transfersToRetry.insert(appData, d);
