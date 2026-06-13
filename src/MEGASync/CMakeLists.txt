@@ -178,6 +178,24 @@ target_platform_compile_options(
     UNIX $<$<CONFIG:Debug>:-ggdb3> -Wall -Wextra -Wconversion -Wno-unused-parameter -D__STDC_FORMAT_MACROS
 )
 
+# Extra warnings verified to build cleanly on this tree. Gated to GCC because
+# that is where they were measured at zero, and several (-Wduplicated-cond,
+# -Wlogical-op, -Wmisleading-indentation, -Wredundant-decls) are GCC-only.
+if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(MEGAsync PRIVATE
+        -Wcast-align
+        -Wcast-qual
+        -Wformat=2
+        -Wimplicit-fallthrough
+        -Wmisleading-indentation
+        -Wduplicated-cond
+        -Wlogical-op
+        -Wredundant-decls
+        -Wdouble-promotion
+        -Wundef
+    )
+endif()
+
 if (ENABLE_DESKTOP_APP_WERROR)
     target_platform_compile_options(
         TARGET MEGAsync
