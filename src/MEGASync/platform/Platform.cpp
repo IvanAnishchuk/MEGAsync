@@ -2,7 +2,7 @@
 
 #ifdef WIN32
     #include "platform/win/PlatformImplementation.h"
-#elif __APPLE__
+#elif defined(__APPLE__)
     #include "platform/macx/PlatformImplementation.h"
 #else
     #include "platform/linux/PlatformImplementation.h"

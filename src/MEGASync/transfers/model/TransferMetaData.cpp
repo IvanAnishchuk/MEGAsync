@@ -455,7 +455,7 @@ void TransferMetaData::addFileFromFolder(int folderTag, int fileTag)
 
 void TransferMetaData::topLevelFolderScanningFinished(unsigned int filecount)
 {
-    mTotalFileCount += filecount;
+    mTotalFileCount += static_cast<int>(filecount);
     QString message = QString::fromUtf8("Folder Controller: Folder scanning finished. Containing %1 files").arg(static_cast<int>(filecount));
     mega::MegaApi::log(mega::MegaApi::LOG_LEVEL_DEBUG, message.toUtf8().constData());
     mStartedTopLevelTransfers++;

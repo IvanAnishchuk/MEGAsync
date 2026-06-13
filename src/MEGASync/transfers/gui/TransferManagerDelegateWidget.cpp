@@ -345,7 +345,7 @@ void TransferManagerDelegateWidget::updateTransferState()
 
     // Progress bar
     int permil = getData()->getState() & (TransferData::TRANSFER_COMPLETED | TransferData::TRANSFER_COMPLETING) ?
-                     PB_PRECISION
+                     static_cast<int>(PB_PRECISION)
                    : totalB > 0 ? Utilities::partPer(transferedB, totalB, PB_PRECISION)
                                 : 0;
     mUi->pbTransfer->setValue(permil);
