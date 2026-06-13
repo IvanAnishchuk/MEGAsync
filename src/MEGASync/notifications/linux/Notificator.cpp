@@ -121,7 +121,7 @@ FreedesktopImage::FreedesktopImage(const QImage &img):
     QImage tmp = img.convertToFormat(QImage::Format_ARGB32);
     const uint32_t *data = reinterpret_cast<const uint32_t*>(tmp.bits());
 
-    unsigned int num_pixels = width * height;
+    unsigned int num_pixels = static_cast<unsigned int>(width) * static_cast<unsigned int>(height);
     image.resize(num_pixels * BYTES_PER_PIXEL);
 
     for (unsigned int ptr = 0; ptr < num_pixels; ++ptr)
