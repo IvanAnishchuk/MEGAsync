@@ -348,8 +348,9 @@ void MegaCatchReporter::updatePreviousStack(const std::string& currentSection)
         {
             if (mPreviousFullSectionStack[i] != m_sectionStack[i].name)
             {
-                mPreviousFullSectionStack.erase(mPreviousFullSectionStack.begin() + i,
-                                                mPreviousFullSectionStack.end());
+                mPreviousFullSectionStack.erase(
+                    mPreviousFullSectionStack.begin() + static_cast<std::ptrdiff_t>(i),
+                    mPreviousFullSectionStack.end());
             }
         }
     }

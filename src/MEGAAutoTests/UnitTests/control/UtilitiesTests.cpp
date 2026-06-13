@@ -4,7 +4,7 @@
 class UtilitiesTests
 {
 protected:
-    void testGetSizeString(unsigned long long value, const std::string& expected)
+    void testGetSizeString(long long value, const std::string& expected)
     {
         CHECK(Utilities::getSizeString(value).toStdString() == expected);
     }
