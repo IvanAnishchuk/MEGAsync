@@ -26,7 +26,21 @@ target_compile_definitions(UnitTests
     $<$<BOOL:${ENABLE_ISOLATED_GFX}>:ENABLE_SDK_ISOLATED_GFX>
     $<$<BOOL:${USE_BREAKPAD}>:USE_BREAKPAD>
 )
-target_platform_compile_options(TARGET UnitTests UNIX -D__STDC_FORMAT_MACROS)
+target_platform_compile_options(TARGET UnitTests UNIX -Wall -Wextra -Wconversion -Wno-unused-parameter -D__STDC_FORMAT_MACROS)
+
+# Mirror the desktop-app target's hardening warnings so the test build catches
+# the same issues. Same compiler split as src/MEGASync/CMakeLists.txt.
+if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(UnitTests PRIVATE
+        -Wcast-align -Wcast-qual -Wformat=2 -Wimplicit-fallthrough
+        -Wmisleading-indentation -Wduplicated-cond -Wlogical-op
+        -Wredundant-decls -Wdouble-promotion -Wundef)
+elseif (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    target_compile_options(UnitTests PRIVATE
+        -Wcast-align -Wcast-qual -Wformat=2 -Wundef -Wnewline-eof
+        -Wcomma -Wconditional-uninitialized -Wpessimizing-move
+        -Wredundant-move -Wself-assign -Wover-aligned)
+endif()
 
 set(UNIT_TEST_FILES
     AllMegaIncludes.h
