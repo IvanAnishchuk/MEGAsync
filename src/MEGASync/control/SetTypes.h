@@ -2,6 +2,7 @@
 #define SETTYPES_H
 
 #include "megaapi.h"
+#include "WrappedNode.h"
 
 #include <QList>
 #include <QObject>
@@ -16,8 +17,6 @@ struct SetImportParams
 {
     MegaNodeSPtr importParentNode;
 };
-
-class WrappedNode;
 
 struct AlbumCollection
 {
