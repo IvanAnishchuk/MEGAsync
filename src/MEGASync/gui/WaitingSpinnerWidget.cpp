@@ -298,9 +298,10 @@ QColor WaitingSpinnerWidget::currentLineColor(int countDistance,
     }
     else
     {
-        const auto alphaDiff = color.alphaF() - minAlphaF;
+        const double currentAlpha = color.alphaF();
+        const auto alphaDiff = currentAlpha - minAlphaF;
         const auto gradient = alphaDiff / (distanceThreshold + 1.);
-        auto resultAlpha = color.alphaF() - gradient * countDistance;
+        auto resultAlpha = currentAlpha - gradient * countDistance;
 
         // If alpha is out of bounds, clip it.
         resultAlpha = std::min(1.0, std::max(0.0, resultAlpha));
