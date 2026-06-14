@@ -491,7 +491,7 @@ set (INCLUDE_DIRECTORIES
 )
 target_include_directories(${ExecutableTarget} PRIVATE ${INCLUDE_DIRECTORIES})
 
-if (UNIX AND NOT APPLE)
+if (UNIX AND NOT APPLE AND NOT DontUseResources)
 
     # Install tray icons and resources for Linux
 
