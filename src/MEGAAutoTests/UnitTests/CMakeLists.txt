@@ -101,7 +101,7 @@ target_link_libraries(UnitTests
     PRIVATE
     trompeloeil::trompeloeil
     MEGA::SDKlib
-    SDKQtBindings
+    MEGA::SDKQtBindings
     $<$<BOOL:${WIN32}>:Qt6::WinExtras>
     $<$<BOOL:${APPLE}>:Qt6::MacExtras>
     $<$<BOOL:${UNIX}>:Qt6::Svg>
