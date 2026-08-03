@@ -59,7 +59,7 @@ bool SettingsQuickWidgetBase::eventFilter(QObject* watched, QEvent* event)
     if (event->type() == QEvent::MouseButtonPress)
     {
         auto* mouseEvent = static_cast<QMouseEvent*>(event);
-        if (!rect().contains(mapFromGlobal(mouseEvent->globalPos())))
+        if (!rect().contains(mapFromGlobal(mouseEvent->globalPosition().toPoint())))
         {
             emit closeContextMenu();
         }

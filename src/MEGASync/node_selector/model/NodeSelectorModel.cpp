@@ -93,7 +93,7 @@ void NodeRequester::requestNodeAndCreateChildren(NodeSelectorModelItem* item,
                                               Qt::BlockingQueuedConnection,
                                               Q_ARG(QModelIndex, parentIndex),
                                               Q_ARG(int, 0),
-                                              Q_ARG(int, childCount - 1));
+                                              Q_ARG(int, static_cast<int>(childCount - 1)));
                 }
 
                 lockDataMutex(true);
@@ -213,7 +213,7 @@ void NodeRequester::appendRootItems(const QList<NodeSelectorModelItem*>& items)
                               "beginRootItemsInsertion",
                               Qt::BlockingQueuedConnection,
                               Q_ARG(int, firstRow),
-                              Q_ARG(int, firstRow + items.size() - 1));
+                              Q_ARG(int, static_cast<int>(firstRow + items.size() - 1)));
 
     {
         QMutexLocker d(&mDataMutex);
@@ -680,7 +680,7 @@ QList<QPointer<NodeSelectorModelItem>>
                               Qt::BlockingQueuedConnection,
                               Q_ARG(QModelIndex, parentIndex),
                               Q_ARG(int, lastChild),
-                              Q_ARG(int, lastChild + childCount - 1));
+                              Q_ARG(int, static_cast<int>(lastChild + childCount - 1)));
 
     lockDataMutex(true);
     parentItem->initializeChildItems(childrenItem);

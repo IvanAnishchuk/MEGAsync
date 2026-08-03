@@ -526,7 +526,8 @@ bool NodeSelectorTreeViewWidget::eventFilter(QObject* watched, QEvent* event)
                 auto sourceIndex =
                     (ui->stackedWidget->currentWidget() != ui->treeViewPage) ?
                         mModel->getCurrentRootIndex() :
-                        mProxyModel->mapToSource(ui->tMegaFolders->indexAt(dropEvent->pos()));
+                        mProxyModel->mapToSource(
+                            ui->tMegaFolders->indexAt(dropEvent->position().toPoint()));
 
                 if (mModel->canDropMimeData(dropEvent->mimeData(),
                                             Qt::MoveAction,
