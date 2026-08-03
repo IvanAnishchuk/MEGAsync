@@ -579,7 +579,7 @@ struct IconCache
 
 IconCache gIconCache;
 
-double Utilities::toDoubleInUnit(unsigned long long bytes, unsigned long long unit)
+double Utilities::toDoubleInUnit(long long bytes, long long unit)
 {
     double decimalMultiplier = 100.0;
     double multipliedValue = decimalMultiplier * static_cast<double>(bytes);
@@ -990,7 +990,7 @@ QString Utilities::getSizeStringLocalized(qint64 bytes)
 
 int Utilities::toNearestUnit(long long bytes)
 {
-    unsigned long long nearestUnit = getNearestUnit(bytes);
+    long long nearestUnit = getNearestUnit(bytes);
     double inNearestUnit = toDoubleInUnit(bytes, nearestUnit);
     return static_cast<int>(inNearestUnit);
 }
@@ -1011,7 +1011,7 @@ Utilities::ProgressSize Utilities::getProgressSizes(long long transferredBytes, 
         QLocale locale(language);
 
         //Init on 1 for Bytes
-        unsigned long long sizeToCompare(0);
+        long long sizeToCompare(0);
         QString Units;
 
         if (totalBytes >= TB)
