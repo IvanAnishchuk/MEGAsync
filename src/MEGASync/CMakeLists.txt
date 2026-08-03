@@ -208,6 +208,8 @@ elseif (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
         -Wredundant-move
         -Wself-assign
         -Wover-aligned
+        -Wimplicit-fallthrough
+        -Wdouble-promotion
     )
 endif()
 

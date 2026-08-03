@@ -60,7 +60,9 @@ void BalloonToolTip::show()
 void BalloonToolTip::setPopupOpacity(float opacity)
 {
     popupOpacity = opacity;
-    setWindowOpacity(opacity);
+    // popupOpacity is a float Q_PROPERTY driven by QPropertyAnimation, while QWidget takes a
+    // qreal: widen explicitly rather than changing the property type out from under the animation.
+    setWindowOpacity(static_cast<qreal>(opacity));
 }
 
 float BalloonToolTip::getPopupOpacity() const
@@ -141,6 +143,7 @@ bool BalloonToolTip::eventFilter(QObject *o, QEvent *e)
         case QEvent::MouseMove:
             if (!rect().isNull() && !rect().contains(static_cast<QMouseEvent*>(e)->pos()))
                 hide();
+            break;
         default:
             break;
         }

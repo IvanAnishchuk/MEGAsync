@@ -2958,6 +2958,7 @@ bool MegaApplication::checkIpAddress(const QHostAddress& ip, const QList<QNetwor
                                  .constData());
                 disconnect = true;
             }
+            break;
         }
         default:
             break;
@@ -6909,6 +6910,7 @@ void MegaApplication::onRequestFinish(MegaApi*, MegaRequest *request, MegaError*
             default:
                 break;
         }
+        break;
     }
     default:
         break;
