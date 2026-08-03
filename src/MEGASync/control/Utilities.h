@@ -617,7 +617,10 @@ private:
     static void initializeExtensions();
     static void initializeFileTypes();
     static void initializeFolderTypes();
-    static double toDoubleInUnit(unsigned long long bytes, unsigned long long unit);
+    // Signed, matching every caller and getNearestUnit(): byte counts arrive from the SDK as
+    // long long and can be negative for an unknown size. Taking them unsigned wrapped a negative
+    // into ~1.8e19 and printed it as a size.
+    static double toDoubleInUnit(long long bytes, long long unit);
     static QString getTimeFormat(const TimeInterval& interval);
     static QString filledTimeString(const QString& timeFormat, const TimeInterval& interval);
 
