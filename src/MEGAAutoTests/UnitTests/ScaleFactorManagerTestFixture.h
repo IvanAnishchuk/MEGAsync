@@ -25,6 +25,10 @@ protected:
                                           const std::string& expectedScaling,
                                           const char* endDescription = nullptr);
 
+    // Pass a screen setup that WOULD be scaled on X11, so this asserts that Wayland suppresses
+    // scaling rather than passing because nothing would have happened anyway.
+    void testScaleFactorOnWayland(const std::string& description, const ScreensInfo& screens);
+
     void testGetLogMessages();
 
     void testSetScaleFactorWhenEnvVarAlreadySet(const std::string& expectedLastLogLine);
