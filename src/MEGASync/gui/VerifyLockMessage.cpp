@@ -1,5 +1,6 @@
 #include "VerifyLockMessage.h"
 
+#include "AccountStatusController.h"
 #include "MegaApplication.h"
 #include "TextDecorator.h"
 #include "ServiceUrls.h"
@@ -16,7 +17,18 @@ VerifyLockMessage::VerifyLockMessage(QWidget *parent) :
     m_ui->setupUi(this);
 
     regenerateUI();
-    connect(static_cast<MegaApplication *>(qApp), &MegaApplication::unblocked, this, &VerifyLockMessage::close);
+    // MegaApplication::unblocked was removed in v6.5; AccountStatusController::blockedStateChanged
+    // replaces it, reporting the new state rather than just the unblock edge.
+    connect(MegaSyncApp->getAccountStatusController(),
+            &AccountStatusController::blockedStateChanged,
+            this,
+            [this](int blockState)
+            {
+                if (blockState == MegaApi::ACCOUNT_NOT_BLOCKED)
+                {
+                    close();
+                }
+            });
     connect(m_ui->bWhySeenThis,
             &TokenizableToolButton::clicked,
             this,
