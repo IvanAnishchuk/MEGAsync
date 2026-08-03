@@ -3,7 +3,6 @@
 #include "DialogOpener.h"
 #include "MegaApplication.h"
 #include "MessageDialogOpener.h"
-#include "Platform.h"
 #include "QmlDialogWrapper.h"
 #include "SyncController.h"
 #include "SyncExclusions.h"

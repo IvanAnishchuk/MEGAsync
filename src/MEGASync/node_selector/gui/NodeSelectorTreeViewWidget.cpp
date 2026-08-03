@@ -1,6 +1,5 @@
 #include "NodeSelectorTreeViewWidget.h"
 
-#include "EventUpdater.h"
 #include "MegaApplication.h"
 #include "MegaNodeNames.h"
 #include "NodeSelectorDelegates.h"
@@ -9,7 +8,6 @@
 #include "NodeSelectorSelectionCoordinator.h"
 #include "NodeSelectorTreeView.h"
 #include "NodeSelectorTreeViewWidgetSpecializations.h"
-#include "RequestListenerManager.h"
 #include "TokenizableItems/TokenPropertySetter.h"
 #include "ui_NodeSelectorTreeViewWidget.h"
 
