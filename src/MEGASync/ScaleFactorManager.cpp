@@ -66,6 +66,12 @@ ScreensInfo createScreensInfo(OsType osType, const QString& desktopName)
     // The DPI probe relies on X11-only tools (xrdb/xfconf) and is meaningless
     // on Wayland — where scale handling is disabled anyway, so the result is
     // unused. Skip it there to avoid the (potentially stalling) subprocesses.
+    //
+    // Platform::getInstance() is safe *here*, unlike in setScaleFactorEnvironmentVariable():
+    // this free function is only reached from the single-argument constructor, i.e. the real
+    // application, where the singleton exists. The unit tests supply a ScreensInfo directly and
+    // never call it. Keep it that way -- if a test ever needs this path, inject the flag rather
+    // than creating a Platform, or it will null-deref exactly as the other call site did.
     if (osType == OsType::LINUX && !Platform::getInstance()->isWayland())
     {
         linuxDpi = getDpiOnLinux();
@@ -132,17 +138,20 @@ ScaleFactorManager::ScaleFactorManager(OsType osType):
     ScaleFactorManager(osType,
                        createScreensInfo(osType, getDesktopName()),
                        QSysInfo::prettyProductName(),
-                       getDesktopName())
+                       getDesktopName(),
+                       Platform::getInstance()->isWayland())
 {}
 
 ScaleFactorManager::ScaleFactorManager(OsType osType,
                                        ScreensInfo screensInfo,
                                        const QString& osName,
-                                       const QString& desktopName):
+                                       const QString& desktopName,
+                                       bool isWayland):
     mOsType(osType),
     mOsName(osName),
     mScreensInfo(screensInfo),
-    mDesktopName(desktopName)
+    mDesktopName(desktopName),
+    mIsWayland(isWayland)
 {
     if (mDesktopName.isEmpty())
     {
@@ -176,9 +185,18 @@ QString createScreenScaleFactorsVariable(std::vector<double> calculatedScales)
     return screenScaleFactorVariable;
 }
 
+// NOTE ON WHAT IS ACTUALLY LIVE HERE: on a Wayland session this function returns at the first
+// branch, so everything below it -- the whole DPI probe and scale computation -- is dead code.
+// A Qt6 desktop on Wayland is the common case now, so if you are debugging scaling on such a
+// machine and this code never seems to run, that is why: it is not broken, it is skipped by
+// design, and Qt is doing the scaling instead.
+//
+// The unit tests construct this class with isWayland defaulting to false, so the suite only ever
+// covers the X11 path. That is deliberate (see the header), but it does mean a green test run
+// says nothing about Wayland behaviour. Covering that needs a case passing isWayland = true.
 void ScaleFactorManager::setScaleFactorEnvironmentVariable()
 {
-    if (mOsType == OsType::LINUX && Platform::getInstance()->isWayland())
+    if (mOsType == OsType::LINUX && mIsWayland)
     {
         // Scale handling is disabled on Wayland: let Qt use the compositor's
         // native per-output scale. Injecting QT_SCALE_FACTOR /

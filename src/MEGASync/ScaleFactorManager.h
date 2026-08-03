@@ -42,10 +42,22 @@ class ScaleFactorManager
 {
 public:
     ScaleFactorManager(OsType osType);
+
+    // isWayland is INJECTED rather than read from Platform::getInstance() inside
+    // setScaleFactorEnvironmentVariable(). That call dereferenced a null singleton: this class is
+    // constructed directly by the unit tests, which never create a Platform, and in a
+    // RelWithDebInfo build (NDEBUG) getInstance()'s assert compiles away and it just returns
+    // nullptr -> SIGSEGV. Upstream still has this crash (see ScaleFactorManager.cpp).
+    //
+    // The default is false, i.e. "X11", because it restores exactly what these tests asserted
+    // before the Wayland branch existed. Do NOT flip it to true: on Wayland
+    // setScaleFactorEnvironmentVariable() returns immediately, so every scaling expectation in
+    // the suite would either fail or -- worse -- pass vacuously, having exercised nothing.
     ScaleFactorManager(OsType osType,
                        ScreensInfo screensInfo,
                        const QString& osName,
-                       const QString& desktopName);
+                       const QString& desktopName,
+                       bool isWayland = false);
     void setScaleFactorEnvironmentVariable();
     QVector<QString> getLogMessages() const;
 
@@ -56,6 +68,7 @@ private:
     mutable QVector<QString> mLogMessages;
     std::vector<double> mCalculatedScales;
     QString mDesktopName;
+    bool mIsWayland;
 
     bool checkEnvironmentVariables() const;
     bool computeScales();
