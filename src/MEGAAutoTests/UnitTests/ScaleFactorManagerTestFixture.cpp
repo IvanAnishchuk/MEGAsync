@@ -52,6 +52,29 @@ void ScaleFactorManagerTests::testTwoScreensScaleFactorScaling(const std::string
     }
 }
 
+void ScaleFactorManagerTests::testScaleFactorOnWayland(const std::string& description,
+                                                       const ScreensInfo& screens)
+{
+    SECTION(createSectionName(description, nullptr, "Scale handling disabled on Wayland"))
+    {
+        ScaleFactorManager scaleFactorManager(mOsType,
+                                              screens,
+                                              mOsName,
+                                              mDesktopName,
+                                              /* isWayland */ true);
+        scaleFactorManager.setScaleFactorEnvironmentVariable();
+
+        // Qt is left to apply the compositor's own per-output scale, so neither variable may be
+        // injected -- doing so would multiply on top of it and distort the windows.
+        CHECK_FALSE(getenv(scaleEnvironmentVariableName));
+        CHECK_FALSE(getenv(scaleScreensEnvironmentVariableName));
+
+        const auto logMessages = toStdStringVector(scaleFactorManager.getLogMessages());
+        REQUIRE_FALSE(logMessages.empty());
+        CHECK(logMessages.back() == "Scale handling disabled on Wayland; using Qt native scaling.");
+    }
+}
+
 void ScaleFactorManagerTests::testGetLogMessages()
 {
     const double dpi = 96;

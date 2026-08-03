@@ -92,6 +92,18 @@ TEST_CASE_METHOD(ScaleFactorManagerTests, "setScaleFactorEnvironmentVariable()")
         }*/
     }
 
+    SECTION("Linux - Wayland session")
+    {
+        configureAsUbuntu20();
+
+        // Same 4K setup that gets QT_SCALE_FACTOR=1.5 in the Ubuntu 20 section above. Under
+        // Wayland it must get nothing at all, so this pins the difference the branch makes
+        // rather than just asserting an absence that would hold either way.
+        testScaleFactorOnWayland("Single screen at 4K", create4Kdesk(96));
+
+        testScaleFactorOnWayland("Two screens at 4K and FullHD", createFullHDand4Kdesk(96));
+    }
+
     SECTION("Linux - Deepin 20")
     {
         configureAsDeepin20();
