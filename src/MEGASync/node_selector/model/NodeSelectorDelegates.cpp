@@ -616,10 +616,10 @@ void NodeSearchRowDelegate::initStyleOption(QStyleOptionViewItem* option,
 QString NodeSearchRowDelegate::buildHighlightedHtml(const QString& display, const QString& search)
 {
     QString result;
-    int cursor = 0;
+    qsizetype cursor = 0;
     while (cursor < display.size())
     {
-        const int matchStart = display.indexOf(search, cursor, Qt::CaseInsensitive);
+        const qsizetype matchStart = display.indexOf(search, cursor, Qt::CaseInsensitive);
         if (matchStart < 0)
         {
             result += display.mid(cursor).toHtmlEscaped();

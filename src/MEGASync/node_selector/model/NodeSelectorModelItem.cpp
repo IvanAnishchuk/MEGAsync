@@ -382,7 +382,7 @@ void NodeSelectorModelItem::appendNodes(const QList<QPointer<NodeSelectorModelIt
         }
     }
     mChildItems.append(items);
-    mChildrenCounter += items.size();
+    mChildrenCounter += static_cast<int>(items.size());
 }
 
 QList<QPointer<NodeSelectorModelItem>>
