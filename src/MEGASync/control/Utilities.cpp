@@ -2,7 +2,18 @@
 
 // clang-format off
 #include "Platform.h"
+// gzjoin.h is vendored from zlib's contrib and its bit-padding switch falls through on purpose,
+// marked with "// fall through" comments. GCC's -Wimplicit-fallthrough honours those comments;
+// Clang only recognises [[fallthrough]], so it warns. Suppress at the include rather than
+// annotating vendored source, which would have to be re-applied on every update.
+//
+// Keep both the push and the pop even if that suppression is ever dropped. gzjoin.h itself opens
+// a bare `#pragma GCC diagnostic ignored "-Wsign-conversion"` and never closes it; without the
+// pop it leaked into the rest of this translation unit and was hiding 17 real warnings below.
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wimplicit-fallthrough"
 #include "gzjoin.h"
+#pragma GCC diagnostic pop
 #include "MegaApiSynchronizedRequest.h"
 #include "MegaApplication.h"
 #include "MoveToMEGABin.h"

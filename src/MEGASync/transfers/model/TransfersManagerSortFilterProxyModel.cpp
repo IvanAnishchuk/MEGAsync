@@ -416,6 +416,7 @@ bool TransfersManagerSortFilterProxyModel::lessThan(const QModelIndex &left, con
             {
                 return leftItem->getFinishedDateTime() < rightItem->getFinishedDateTime();
             }
+            break;
         }
         default:
             break;

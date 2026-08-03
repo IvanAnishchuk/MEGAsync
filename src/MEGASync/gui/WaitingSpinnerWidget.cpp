@@ -298,7 +298,9 @@ QColor WaitingSpinnerWidget::currentLineColor(int countDistance,
     }
     else
     {
-        const double currentAlpha = color.alphaF();
+        // Qt6 changed QColor::alphaF() to return float; the rest of this arithmetic is qreal
+        // (see minAlphaF above), so widen once here rather than mixing precisions below.
+        const double currentAlpha = static_cast<double>(color.alphaF());
         const auto alphaDiff = currentAlpha - minAlphaF;
         const auto gradient = alphaDiff / (distanceThreshold + 1.);
         auto resultAlpha = currentAlpha - gradient * countDistance;

@@ -39,7 +39,8 @@ elseif (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     target_compile_options(UnitTests PRIVATE
         -Wcast-align -Wcast-qual -Wformat=2 -Wundef -Wnewline-eof
         -Wcomma -Wconditional-uninitialized -Wpessimizing-move
-        -Wredundant-move -Wself-assign -Wover-aligned)
+        -Wredundant-move -Wself-assign -Wover-aligned
+        -Wimplicit-fallthrough -Wdouble-promotion)
 endif()
 
 set(UNIT_TEST_FILES
