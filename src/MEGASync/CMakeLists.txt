@@ -150,7 +150,7 @@ message(STATUS "Building the MEGA Desktop App with Qt v${Qt6_VERSION} from ${Qt6
 target_link_libraries(MEGAsync
     PUBLIC
     MEGA::SDKlib
-    SDKQtBindings
+    MEGA::SDKQtBindings
     $<$<BOOL:${WIN32}>:Qt6::WinExtras>
     $<$<BOOL:${APPLE}>:Qt6::MacExtras>
     $<$<BOOL:${UNIX}>:Qt6::Svg>
