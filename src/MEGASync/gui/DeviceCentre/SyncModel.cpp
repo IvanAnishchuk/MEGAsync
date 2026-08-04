@@ -61,12 +61,9 @@ void SyncModel::remove(mega::MegaHandle handle)
     if (!row.has_value())
         return;
 
-    if (row.has_value())
-    {
-        beginRemoveRows(QModelIndex(), row.value(), row.value());
-        mSyncObjects.removeAt(row.value());
-        endRemoveRows();
-    }
+    beginRemoveRows(QModelIndex(), row.value(), row.value());
+    mSyncObjects.removeAt(row.value());
+    endRemoveRows();
 }
 
 void SyncModel::clear()
@@ -114,7 +111,7 @@ qint64 SyncModel::computeTotalSize() const
 void SyncModel::setStatus(mega::MegaHandle handle, const SyncStatus::Value status)
 {
     auto row = findRowByHandle(handle);
-    if (!row.has_value())
+    if (row.has_value())
     {
         mSyncObjects[row.value()].status = status;
 
@@ -288,7 +285,7 @@ QString SyncModel::getRemoteFolder(int row) const
 void SyncModel::onSyncRootChanged(std::shared_ptr<SyncSettings> syncSettings)
 {
     auto row(findRowByHandle(syncSettings->backupId()));
-    if (row >= 0)
+    if (row.has_value())
     {
         const QModelIndex modelIndex = QAbstractListModel::index(row.value());
         emit dataChanged(modelIndex, modelIndex, QVector<int>() << SyncModelRole::REMOTE_PATH);
