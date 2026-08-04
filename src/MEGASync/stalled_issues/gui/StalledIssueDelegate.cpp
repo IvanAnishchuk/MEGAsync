@@ -330,15 +330,15 @@ void StalledIssueDelegate::paint(QPainter *painter, const QStyleOptionViewItem &
 
             if(index.parent().isValid())
             {
-                collision = QRectF(realGeometry.x() + PEN_WIDTH / 2 /* next pixel*/,
-                                   realGeometry.y() - PEN_WIDTH / 2,
+                collision = QRectF(realGeometry.x() + PEN_WIDTH / 2.0 /* next pixel*/,
+                                   realGeometry.y() - PEN_WIDTH / 2.0,
                                    realGeometry.x() + realGeometry.width() - PEN_WIDTH,
                                    PEN_WIDTH);
             }
             else if(isExpanded)
             {
-                collision = QRectF(realGeometry.x() + PEN_WIDTH / 2 /* next pixel*/,
-                                   realGeometry.y() + realGeometry.height() - PEN_WIDTH / 2,
+                collision = QRectF(realGeometry.x() + PEN_WIDTH / 2.0 /* next pixel*/,
+                                   realGeometry.y() + realGeometry.height() - PEN_WIDTH / 2.0,
                                    realGeometry.x() + realGeometry.width() - PEN_WIDTH,
                                    PEN_WIDTH);
             }

@@ -3,7 +3,9 @@
 MegaCatchReporter::MegaCatchReporter(Catch::ReporterConfig&& config):
     Catch::StreamingReporterBase(std::move(config))
 {
-    mMaxSectionLevelToPrint = (config.fullConfig()->verbosity() == Catch::Verbosity::High) ? 3 : 1;
+    // Read through the base's own m_config, not `config` -- that was moved into
+    // StreamingReporterBase in the initialiser list above and must not be touched again.
+    mMaxSectionLevelToPrint = (m_config->verbosity() == Catch::Verbosity::High) ? 3 : 1;
 }
 
 std::string MegaCatchReporter::getDescription()
