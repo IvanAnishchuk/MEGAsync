@@ -12,8 +12,19 @@
 #include <QDir>
 #include <QFile>
 
-const Text::Decorator StalledIssuesBoldTextDecorator::boldTextDecorator = Text::Decorator(new Text::Bold());
-const Text::Decorator StalledIssuesNewLineTextDecorator::newLineTextDecorator = Text::Decorator(new Text::NewLine());
+namespace
+{
+// Decorator::process() delegates to its QObject parent, so the parent is the payload rather than
+// something that owns us. Give it a static object and pass the address, the way
+// MoveOrRenameCannotOccur.cpp and RenameNodeDialog.cpp already do. The previous
+// Text::Decorator(new Text::Bold()) handed over a heap object nobody owned or deleted.
+Text::Bold boldDecoratorImpl;
+Text::NewLine newLineDecoratorImpl;
+}
+
+const Text::Decorator StalledIssuesBoldTextDecorator::boldTextDecorator(&boldDecoratorImpl);
+const Text::Decorator
+    StalledIssuesNewLineTextDecorator::newLineTextDecorator(&newLineDecoratorImpl);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////
 std::unique_ptr<MegaDownloader> StalledIssuesUtilities::mDownloader = nullptr;
