@@ -185,7 +185,8 @@ public:
     }
     void dettachBandwidthObserver(IBandwidthObserver& obs)
     {
-        bandwidthObservers.erase(std::remove(bandwidthObservers.begin(), bandwidthObservers.end(), &obs));
+        bandwidthObservers.erase(std::remove(bandwidthObservers.begin(), bandwidthObservers.end(), &obs),
+                                 bandwidthObservers.end());
     }
 
     void notifyBandwidthObservers()
@@ -211,7 +212,8 @@ public:
     }
     void dettachAccountObserver(IAccountObserver& obs)
     {
-        accountObservers.erase(std::remove(accountObservers.begin(), accountObservers.end(), &obs));
+        accountObservers.erase(std::remove(accountObservers.begin(), accountObservers.end(), &obs),
+                               accountObservers.end());
     }
 
     void notifyAccountObservers()
