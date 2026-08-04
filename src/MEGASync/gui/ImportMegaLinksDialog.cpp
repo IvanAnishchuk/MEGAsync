@@ -16,6 +16,8 @@
 #include <QPointer>
 #include <QTemporaryFile>
 
+#include <memory>
+
 using namespace mega;
 
 ImportMegaLinksDialog::ImportMegaLinksDialog(const QStringList& linkList, QWidget *parent)
@@ -290,11 +292,11 @@ void ImportMegaLinksDialog::initImportFolderControl()
     std::unique_ptr<MegaNode> importFolderNode(mMegaApi->getNodeByHandle(mPreferences->importFolder()));
     if (importFolderNode)
     {
-        const char *importFolderPath = mMegaApi->getNodePath(importFolderNode.get());
-        if (importFolderPath && strncmp(importFolderPath, "//bin/", 6))
+        std::unique_ptr<const char[]> importFolderPath(
+            mMegaApi->getNodePath(importFolderNode.get()));
+        if (importFolderPath && strncmp(importFolderPath.get(), "//bin/", 6) != 0)
         {
-            ui->eMegaFolder->setText(QString::fromUtf8(importFolderPath));
-            delete [] importFolderPath;
+            ui->eMegaFolder->setText(QString::fromUtf8(importFolderPath.get()));
             mUseDefaultImportPath = false;
         }
         else
