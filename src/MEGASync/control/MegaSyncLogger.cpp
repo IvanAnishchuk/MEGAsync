@@ -258,7 +258,8 @@ private:
                     emit g_megaSyncLogger->logCleaned();
                 }
             }
-            else if (forceRotationForReporting || outFileSize > logSizeBeforeCompressMb*1024*1024)
+            else if (forceRotationForReporting ||
+                     outFileSize > logSizeBeforeCompressMb * 1024LL * 1024LL)
             {
                 std::lock_guard<std::mutex> g(logRotationMutex);
                 for (int i = logCountToClean; i--; )

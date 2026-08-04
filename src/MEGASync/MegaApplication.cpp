@@ -2123,7 +2123,8 @@ void MegaApplication::checkMemoryUsage()
     auto numLocalNodes = static_cast<unsigned long long>(megaApi->getNumLocalNodes());
     auto totalNodes = numNodes + numLocalNodes;
     auto transferCount = getTransfersModel()->getTransfersCount();
-    auto totalTransfers =  transferCount.pendingUploads + transferCount.pendingDownloads;
+    auto totalTransfers = static_cast<unsigned long long>(transferCount.pendingUploads) +
+                          transferCount.pendingDownloads;
     unsigned long long procesUsage = 0ULL;
 
     if (!totalNodes)
