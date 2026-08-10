@@ -110,7 +110,7 @@ static void mega_ext_on_upload_selected(NautilusMenuItem *item, gpointer user_da
         if (!path)
             continue;
 
-        state = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(file), "MEGAExtension::state"));
+        state = (FileState)GPOINTER_TO_INT(g_object_get_data(G_OBJECT(file), "MEGAExtension::state"));
 
         if (state != RESPONSE_SYNCED && state != RESPONSE_PENDING && state != RESPONSE_SYNCING)
         {
@@ -211,7 +211,7 @@ static void mega_ext_on_get_link_selected(NautilusMenuItem *item, gpointer user_
         if (!path)
             continue;
 
-        state = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(file), "MEGAExtension::state"));
+        state = (FileState)GPOINTER_TO_INT(g_object_get_data(G_OBJECT(file), "MEGAExtension::state"));
 
         if (state == RESPONSE_SYNCED) {
             if (mega_ext_client_paste_link(mega_ext, path))
@@ -248,7 +248,7 @@ static void mega_ext_on_view_on_mega_selected(NautilusMenuItem *item, gpointer u
         if (!path)
             continue;
 
-        state = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(file), "MEGAExtension::state"));
+        state = (FileState)GPOINTER_TO_INT(g_object_get_data(G_OBJECT(file), "MEGAExtension::state"));
 
         if (state == RESPONSE_SYNCED) {
             if (mega_ext_client_open_link(mega_ext, path))
@@ -284,7 +284,7 @@ static void mega_ext_on_open_previous_selected(NautilusMenuItem *item, gpointer 
         if (!path)
             continue;
 
-        state = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(file), "MEGAExtension::state"));
+        state = (FileState)GPOINTER_TO_INT(g_object_get_data(G_OBJECT(file), "MEGAExtension::state"));
 
         if (state == RESPONSE_SYNCED) {
             if (mega_ext_client_open_previous(mega_ext, path))
@@ -321,7 +321,7 @@ static void mega_ext_on_backup_selected(NautilusMenuItem* item, gpointer user_da
         if (!path)
             continue;
 
-        state = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(file), "MEGAExtension::state"));
+        state = (FileState)GPOINTER_TO_INT(g_object_get_data(G_OBJECT(file), "MEGAExtension::state"));
 
         if (state != RESPONSE_SYNCED && state != RESPONSE_PENDING && state != RESPONSE_SYNCING)
         {
@@ -359,7 +359,7 @@ static void mega_ext_on_sync_selected(NautilusMenuItem* item, gpointer user_data
         if (!path)
             continue;
 
-        state = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(file), "MEGAExtension::state"));
+        state = (FileState)GPOINTER_TO_INT(g_object_get_data(G_OBJECT(file), "MEGAExtension::state"));
 
         if (state != RESPONSE_SYNCED && state != RESPONSE_PENDING && state != RESPONSE_SYNCING)
         {

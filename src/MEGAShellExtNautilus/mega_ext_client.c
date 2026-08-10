@@ -26,7 +26,7 @@ static void mega_ext_client_disconnect(MEGAExt *mega_ext);
 // return TRUE if connection established
 static gboolean mega_ext_client_reconnect(MEGAExt *mega_ext)
 {
-    int len;
+    socklen_t len;
     struct sockaddr_un remote;
     gchar *sock_path;
     const gchar sock_file[] = "mega.socket";
@@ -41,12 +41,19 @@ static gboolean mega_ext_client_reconnect(MEGAExt *mega_ext)
     sock_path = g_build_filename(g_get_user_data_dir(), sock_path_hardcode, sock_file, NULL);
 
     remote.sun_family = AF_UNIX;
-    strncpy(remote.sun_path, sock_path, sizeof(remote.sun_path));
+    // strncpy() bounded by sizeof(dst) leaves sun_path unterminated when the
+    // path does not fit; g_strlcpy() always terminates and reports the length
+    // it wanted, so an over-long path fails here instead of at strlen() below.
+    if (g_strlcpy(remote.sun_path, sock_path, sizeof(remote.sun_path)) >= sizeof(remote.sun_path)) {
+        g_warning("socket path too long: %s", sock_path);
+        g_free(sock_path);
+        goto failed;
+    }
     g_free(sock_path);
 
     g_debug("Connecting to: %s", remote.sun_path);
 
-    len = strlen(remote.sun_path) + sizeof(remote.sun_family);
+    len = (socklen_t)(strlen(remote.sun_path) + sizeof(remote.sun_family));
     if (connect(mega_ext->srv_sock, (struct sockaddr *)&remote, len) == -1) {
         g_warning("connect() failed");
         goto failed;
@@ -111,7 +118,7 @@ static gchar *mega_ext_client_send_request(MEGAExt *mega_ext, gchar type, const 
 
         error = NULL;
         // try to send request
-        status = g_io_channel_write_chars(mega_ext->chan, tmp, strlen(tmp), &bytes_written, &error);
+        status = g_io_channel_write_chars(mega_ext->chan, tmp, (gssize)strlen(tmp), &bytes_written, &error);
         if (status != G_IO_STATUS_NORMAL || error) {
             g_warning("Failed to write data!");
             g_free(tmp);
@@ -187,7 +194,10 @@ FileState mega_ext_client_get_path_state(MEGAExt *mega_ext, const gchar *path, i
     if (!out)
         return RESPONSE_ERROR;
 
-    st = atoi(out);
+    // Whatever the server sent: an unknown value is not equal to any of the
+    // RESPONSE_* the callers compare against, and file_state_to_str() has a
+    // default arm, so it degrades to "no emblem" rather than misbehaving.
+    st = (FileState)atoi(out);
     g_free(out);
 
     return st;

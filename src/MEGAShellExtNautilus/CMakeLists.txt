@@ -39,6 +39,47 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
 target_include_directories(${PROJECT_NAME} PRIVATE ${NAUTILUS_EXT_INCLUDE_DIRS})
 target_link_libraries(${PROJECT_NAME} ${NAUTILUS_EXT_LIBRARIES})
 
+# Mirrors the warning set on the MEGAsync target (src/MEGASync/CMakeLists.txt).
+# This target previously built with no warning flags at all, so its clean log
+# meant nothing; the conversion warnings that surfaced when they were switched
+# on led to an unterminated strncpy() in mega_ext_client.c. C target, so the
+# C++-only flags of the app's list (-Wpessimizing-move, -Wredundant-move) are
+# omitted. Note -Wconversion implies -Wsign-conversion in C but not in C++.
+target_compile_options(${PROJECT_NAME} PRIVATE
+    -Wall
+    -Wextra
+    -Wconversion
+    -Wno-unused-parameter
+)
+if (CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(${PROJECT_NAME} PRIVATE
+        -Wcast-align
+        -Wcast-qual
+        -Wformat=2
+        -Wimplicit-fallthrough
+        -Wmisleading-indentation
+        -Wduplicated-cond
+        -Wlogical-op
+        -Wredundant-decls
+        -Wdouble-promotion
+        -Wundef
+    )
+elseif (CMAKE_C_COMPILER_ID MATCHES "Clang")
+    target_compile_options(${PROJECT_NAME} PRIVATE
+        -Wcast-align
+        -Wcast-qual
+        -Wformat=2
+        -Wundef
+        -Wnewline-eof
+        -Wcomma
+        -Wconditional-uninitialized
+        -Wself-assign
+        -Wover-aligned
+        -Wimplicit-fallthrough
+        -Wdouble-promotion
+    )
+endif()
+
 # Get nautilus extensions path
 pkg_get_variable(EXTENSIONS_PATH ${NAUTILUS_EXT_MODULE_NAME} extensiondir)
 

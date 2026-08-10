@@ -27,7 +27,7 @@ void mega_notify_client_timer_start(MEGAExt *mega_ext)
 // return TRUE if connection is established
 static gboolean mega_notify_client_try_connect(MEGAExt *mega_ext)
 {
-    int len;
+    socklen_t len;
     struct sockaddr_un remote;
     gchar *sock_path;
     const gchar sock_file[] = "notify.socket";
@@ -43,10 +43,17 @@ static gboolean mega_notify_client_try_connect(MEGAExt *mega_ext)
     sock_path = g_build_filename(g_get_user_data_dir(), sock_path_hardcode, sock_file, NULL);
 
     remote.sun_family = AF_UNIX;
-    strncpy(remote.sun_path, sock_path, sizeof(remote.sun_path));
+    // See mega_ext_client.c: strncpy() bounded by sizeof(dst) can leave
+    // sun_path unterminated, and strlen() below would then run off the end.
+    if (g_strlcpy(remote.sun_path, sock_path, sizeof(remote.sun_path)) >= sizeof(remote.sun_path)) {
+        g_warning("socket path too long: %s", sock_path);
+        g_free(sock_path);
+        mega_notify_client_destroy(mega_ext);
+        return FALSE;
+    }
     g_free(sock_path);
 
-    len = strlen(remote.sun_path) + sizeof(remote.sun_family);
+    len = (socklen_t)(strlen(remote.sun_path) + sizeof(remote.sun_family));
     if (connect(mega_ext->notify_sock, (struct sockaddr *)&remote, len) == -1) {
         g_warning("connect() failed");
         mega_notify_client_destroy(mega_ext);
