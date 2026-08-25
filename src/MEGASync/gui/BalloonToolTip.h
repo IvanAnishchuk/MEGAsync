@@ -6,10 +6,6 @@
 #include <QGridLayout>
 #include <QPropertyAnimation>
 
-namespace Ui {
-class BalloonToolTip;
-}
-
 class BalloonToolTip : public QWidget
 {
     Q_OBJECT

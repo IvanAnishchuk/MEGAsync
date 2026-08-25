@@ -42,9 +42,9 @@
 
 
 #ifdef _WIN32
-    #define CERRQSTRING(filename) std::wcerr << filename.toStdWString()
+    #define CERRQSTRING(filename) std::wcerr << (filename).toStdWString()
 #else
-    #define CERRQSTRING(filename) std::cerr << filename.toUtf8().constData()
+    #define CERRQSTRING(filename) std::cerr << (filename).toUtf8().constData()
 #endif
 
 

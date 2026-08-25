@@ -174,5 +174,5 @@ bool EncryptedSettings::event(QEvent *event)
         QFile::copy(this->fileName(), this->fileName().append(QString::fromUtf8(".bak")));
         return true;
     }
-    return QObject::event(event);
+    return QSettings::event(event);
 }
