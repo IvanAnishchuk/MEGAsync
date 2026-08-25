@@ -54,6 +54,7 @@ set(UNIT_TEST_FILES
     control/TransferBatchTests.cpp
     control/TransferRemainingTimeTests.cpp
     control/UtilitiesTests.cpp
+    gui/WordWrapLabelTests.cpp
 )
 
 if(USE_BREAKPAD)
