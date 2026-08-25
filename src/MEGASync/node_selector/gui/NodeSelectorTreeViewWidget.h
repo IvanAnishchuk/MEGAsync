@@ -101,7 +101,9 @@ public:
     bool isShowingEmptyPage() const;
     ViewType currentViewPage() const;
     bool isInRootView() const;
-    bool isTopRootEmpty() const;
+    // Virtual: NodeSelectorTreeViewWidgetRubbish counts through the source model
+    // instead of the proxy, and every caller reaches it through this base type.
+    virtual bool isTopRootEmpty() const;
     bool isAtTopRoot() const;
 
     bool onNodesUpdate(mega::MegaApi*, mega::MegaNodeList* nodes);
