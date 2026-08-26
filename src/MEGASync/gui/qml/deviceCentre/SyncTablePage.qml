@@ -413,14 +413,14 @@ Item {
                             ToolTip {
                                 id: nameTooltip
 
-                                visible: model && parent.containsMouse
+                                visible: model && nameArea.containsMouse
                                 text: getTooltipText(model)
                                 delay: 500
 
                                 onVisibleChanged: {
                                     if (visible) {
-                                        x = parent.mouseX + tooltipMargin
-                                        y = parent.mouseY + tooltipMargin
+                                        x = nameArea.mouseX + tooltipMargin
+                                        y = nameArea.mouseY + tooltipMargin
                                         width = getTooltipWidth(nameTooltip)
                                     }
                                 }
