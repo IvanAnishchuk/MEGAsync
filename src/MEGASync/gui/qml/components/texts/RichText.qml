@@ -14,7 +14,7 @@ Text {
     property bool manageClick: false
     property bool visited: false
     property bool underlineLink: false
-    property color urlColor: {
+    property Qml.color urlColor: {
         if (!enabled)
             return ColorTheme.notificationInfo
         if (visited)
