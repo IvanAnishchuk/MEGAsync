@@ -6266,6 +6266,18 @@ void MegaApplication::createInfoDialogMenus()
             &MegaApplication::openSettings,
             Qt::QueuedConnection);
 
+    recreateMegaMenuAction(&deviceCentreAction,
+                           infoDialogMenu,
+                           tr("Device Centre"),
+                           Utilities::getPixmapName(QLatin1String("devices"),
+                                                    Utilities::AttributeType::SMALL |
+                                                        Utilities::AttributeType::THIN |
+                                                        Utilities::AttributeType::OUTLINE,
+                                                    false)
+                               .toStdString()
+                               .c_str(),
+                           &MegaApplication::openDeviceCentre);
+
     recreateMegaMenuAction(&MEGAWebAction,
                            infoDialogMenu,
                            tr("MEGA web"),
@@ -6393,6 +6405,7 @@ void MegaApplication::createInfoDialogMenus()
         infoDialogMenu->addAction(mSyncs2waysMenu->getAction());
     if (mBackupsMenu)
         infoDialogMenu->addAction(mBackupsMenu->getAction());
+    infoDialogMenu->addAction(deviceCentreAction);
     infoDialogMenu->addAction(importLinksAction);
     infoDialogMenu->addAction(uploadAction);
     infoDialogMenu->addAction(downloadAction);

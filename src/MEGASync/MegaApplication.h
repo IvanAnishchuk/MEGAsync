@@ -393,7 +393,7 @@ protected:
     MegaMenuItemAction* streamAction;
     MegaMenuItemAction* filesAction;
     MegaMenuItemAction* MEGAWebAction;
-    MenuItemAction* deviceCentreAction;
+    MegaMenuItemAction* deviceCentreAction;
     MegaMenuItemAction* updateAction = nullptr;
     QAction *showStatusAction;
     QPointer<SyncsMenu> mSyncs2waysMenu;
