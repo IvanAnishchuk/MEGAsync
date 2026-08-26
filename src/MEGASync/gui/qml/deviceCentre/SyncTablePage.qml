@@ -1,6 +1,4 @@
 import QtQuick 2.15
-import QtQuick.Controls 1.4
-import QtQuick.Controls.Styles 1.4
 import QtQuick.Controls 2.15 as Qml
 import QtQuick.Controls 2.12 as QmlControlsv212
 import QtQuick.Window 2.15
@@ -27,11 +25,13 @@ Item {
     readonly property int statusIconSize: 16
     readonly property int defaultColumnWidth: 100
     readonly property int lastColumnWidth: 84
+    readonly property int rowHeight: 64
+    readonly property int nameColumnWidth:
+        Math.max(200, width - 3 * defaultColumnWidth - lastColumnWidth - 20)
     readonly property int tooltipMargin: 8
     property string dateFormat: "d MMM yyyy"
     property var locale: Qt.locale()
 
-    property int oldWidth: width
 
     function getStatusText(model) {
         var result = "";
@@ -166,495 +166,531 @@ Item {
     }
     anchors.fill: parent
 
-    TableView {
-        id: tableView
+    // Was a Qt Quick Controls 1 TableView with TableViewColumns and a
+    // TableViewStyle. Controls 1 does not exist in Qt6 and has no drop-in
+    // replacement, so this is a header Row over a ListView -- the shape Qt6
+    // wants for a fixed set of columns with a delegate each. Every column
+    // delegate below is carried over unchanged; only the scaffolding differs.
+    //
+    // The name column absorbs resizing, as it did before. The old code grew it
+    // by hand in onWidthChanged, which left the last column's width dependent
+    // on however wide the page happened to be when it was first shown; giving
+    // that column its declared lastColumnWidth is both simpler and steadier.
+    Row {
+        id: headerRow
 
-        anchors.fill: parent
-        anchors.bottomMargin: 20
-        model: deviceCentreAccess ? deviceCentreAccess.getSyncModel() : null
+        anchors {
+            left: parent.left
+            right: parent.right
+            top: parent.top
+        }
+        height: root.headerHeight
 
-        style: TableViewStyle {
-            id: tableViewStyle
+        Item {
+            width: root.nameColumnWidth
+            height: parent.height
 
-            headerDelegate: Rectangle {
-                id: headercomponent
-
-                color: ColorTheme.pageBackground
-                height: root.headerHeight
-
-                Texts.Text {
-                    id: textHeaderItem
-
-                    anchors {
-                        left: parent.left
-                        verticalCenter: parent.verticalCenter
-                        leftMargin: styleData.column === 0? 64 : 0
-                    }
-
-                    text: styleData.value
-                    horizontalAlignment: Text.AlignLeft
-
-                    font {
-                        pixelSize: Texts.Text.Size.SMALL
-                        weight: Font.DemiBold
-                    }
-                }
-            }
-
-            frame: Rectangle{ } // Make the table borderless
-
-            handle: Rectangle {
+            Texts.Text {
                 anchors {
-                    fill: parent
-                    leftMargin: 3
-                    rightMargin: 3
-                    topMargin: 4
-                    bottomMargin: 2
+                    left: parent.left
+                    verticalCenter: parent.verticalCenter
+                    leftMargin: 64
                 }
-
-                implicitWidth: 15
-                implicitHeight: 20
-                color: ColorTheme.buttonSecondaryHover
-                radius: 4
+                text: DeviceCentreStrings.name
+                horizontalAlignment: Text.AlignLeft
+                font {
+                    pixelSize: Texts.Text.Size.SMALL
+                    weight: Font.DemiBold
+                }
             }
-
-            scrollBarBackground: Rectangle {
-                implicitWidth: 15
-                implicitHeight: 5
-                color: ColorTheme.pageBackground
-                border.width: 0
-            }
-
-            incrementControl: Item {}
-            decrementControl: Item {}
         }
 
-        rowDelegate: Item {
-            id: rowDelegateItem
+        Item {
+            width: root.defaultColumnWidth
+            height: parent.height
 
-            height: 64
-            width: parent.width
+            Texts.Text {
+                anchors {
+                    left: parent.left
+                    verticalCenter: parent.verticalCenter
+                    leftMargin: 0
+                }
+                text: DeviceCentreStrings.type
+                horizontalAlignment: Text.AlignLeft
+                font {
+                    pixelSize: Texts.Text.Size.SMALL
+                    weight: Font.DemiBold
+                }
+            }
+        }
+
+        Item {
+            width: root.defaultColumnWidth
+            height: parent.height
+
+            Texts.Text {
+                anchors {
+                    left: parent.left
+                    verticalCenter: parent.verticalCenter
+                    leftMargin: 0
+                }
+                text: DeviceCentreStrings.size
+                horizontalAlignment: Text.AlignLeft
+                font {
+                    pixelSize: Texts.Text.Size.SMALL
+                    weight: Font.DemiBold
+                }
+            }
+        }
+
+        Item {
+            width: root.defaultColumnWidth
+            height: parent.height
+
+            Texts.Text {
+                anchors {
+                    left: parent.left
+                    verticalCenter: parent.verticalCenter
+                    leftMargin: 0
+                }
+                text: DeviceCentreStrings.lastUpdated
+                horizontalAlignment: Text.AlignLeft
+                font {
+                    pixelSize: Texts.Text.Size.SMALL
+                    weight: Font.DemiBold
+                }
+            }
+        }
+    }
+
+    ListView {
+        id: tableView
+
+        anchors {
+            left: parent.left
+            right: parent.right
+            top: parent.top
+            bottom: parent.bottom
+            topMargin: root.headerHeight + 1
+            bottomMargin: 20
+        }
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        model: deviceCentreAccess ? deviceCentreAccess.getSyncModel() : null
+
+        Qml.ScrollBar.vertical: Qml.ScrollBar {
+            policy: Qml.ScrollBar.AsNeeded
+        }
+
+        delegate: Item {
+            id: rowItem
+
+            // The old delegates called deviceCentreAccess.*(rowItem.rowIndex).
+            // SyncModel::roleNames() has no "index" role, so that was never a
+            // real binding -- the row number comes from the view's context
+            // property. Captured here so the nested menu popup cannot pick up
+            // some other `index` from an intervening context.
+            property int rowIndex: index
+
+            width: ListView.view.width
+            height: root.rowHeight
 
             MouseArea {
                 anchors.fill: parent
                 onDoubleClicked: {
                     proxyStatsEventHandlerAccess.sendTrackedEvent(AppStatsEvents.DEVICE_CENTRE_SYNC_ROW_DOUBLE_CLICKED);
-                    deviceCentreAccess.showInFolder(model.index);
+                    deviceCentreAccess.showInFolder(rowItem.rowIndex);
                 }
             }
-        }
 
-        TableViewColumn {
-            id: nameColumn
-
-            role: "name"
-            title: DeviceCentreStrings.name
-            width: 382
-            movable: false
-            resizable:false
-
-            delegate: Rectangle {
-                id: nameDelegateItem
-
+            Row {
                 anchors.fill: parent
 
-                SvgImage {
-                    id: typeImage
+                Item {
+                    width: root.nameColumnWidth
+                    height: parent.height
 
-                    anchors.left: parent.left
-                    anchors.top: parent.top
-                    anchors.leftMargin: 28
-                    anchors.topMargin: 10
-                    visible: true
-                    source: {
-                        if(model) {
-                            return model.type === QmlSyncType.BACKUP? Images.backupFolder : Images.syncFolder
+                    Rectangle {
+                        id: nameDelegateItem
+
+                        anchors.fill: parent
+
+                        SvgImage {
+                            id: typeImage
+
+                            anchors.left: parent.left
+                            anchors.top: parent.top
+                            anchors.leftMargin: 28
+                            anchors.topMargin: 10
+                            visible: true
+                            source: {
+                                if(model) {
+                                    return model.type === QmlSyncType.BACKUP? Images.backupFolder : Images.syncFolder
+                                }
+                                return "";
+                            }
+                            height: root.typeIconSize
+                            width: root.typeIconSize
+                            sourceSize: Qt.size(36, 32)
                         }
-                        return "";
-                    }
-                    height: root.typeIconSize
-                    width: root.typeIconSize
-                    sourceSize: Qt.size(36, 32)
-                }
 
-                Texts.ElidedText {
-                    id: folderName
+                        Texts.ElidedText {
+                            id: folderName
 
-                    anchors{
-                        left: typeImage.right
-                        top: parent.top
-                        right:parent.right
-                        rightMargin: 2
-                        leftMargin: 8
-                        topMargin: 12
-                    }
-                    wrapMode: Text.NoWrap
-                    elide: Qt.ElideMiddle
-                    font {
-                        pixelSize: Texts.Text.Size.MEDIUM
-                        weight: Font.DemiBold
-                    }
-                    color: ColorTheme.textPrimary
-                    text: model ? model.name : ""
-                }
+                            anchors{
+                                left: typeImage.right
+                                top: parent.top
+                                right:parent.right
+                                rightMargin: 2
+                                leftMargin: 8
+                                topMargin: 12
+                            }
+                            wrapMode: Text.NoWrap
+                            elide: Qt.ElideMiddle
+                            font {
+                                pixelSize: Texts.Text.Size.MEDIUM
+                                weight: Font.DemiBold
+                            }
+                            color: ColorTheme.textPrimary
+                            text: model ? model.name : ""
+                        }
 
-                SvgImage {
-                    id: statusImage
+                        SvgImage {
+                            id: statusImage
 
-                    anchors.left: folderName.left
-                    anchors.top: folderName.bottom
-                    anchors.topMargin: 2
-                    visible: true
-                    source: model ? getStatusIcon(model.status) : ""
-                    height: root.statusIconSize
-                    width: root.statusIconSize
-                    sourceSize: Qt.size(14.5, 14.5)
-                }
+                            anchors.left: folderName.left
+                            anchors.top: folderName.bottom
+                            anchors.topMargin: 2
+                            visible: true
+                            source: model ? getStatusIcon(model.status) : ""
+                            height: root.statusIconSize
+                            width: root.statusIconSize
+                            sourceSize: Qt.size(14.5, 14.5)
+                        }
 
-                Texts.Text {
-                    id: statusText
+                        Texts.Text {
+                            id: statusText
 
-                    anchors {
-                        left: statusImage.right
-                        top: statusImage.top
-                        leftMargin: 4
-                    }
-                    font {
-                        pixelSize: Texts.Text.Size.NORMAL
-                        weight: Font.Normal
-                    }
-                    color: isErrorLinkVisible(model) ? ColorTheme.textError : ColorTheme.textPrimary
-                    lineHeight: 18
-                    text: getStatusText(model)
-                }
+                            anchors {
+                                left: statusImage.right
+                                top: statusImage.top
+                                leftMargin: 4
+                            }
+                            font {
+                                pixelSize: Texts.Text.Size.NORMAL
+                                weight: Font.Normal
+                            }
+                            color: isErrorLinkVisible(model) ? ColorTheme.textError : ColorTheme.textPrimary
+                            lineHeight: 18
+                            text: getStatusText(model)
+                        }
 
-                Texts.Text {
-                    id: viewText
+                        Texts.Text {
+                            id: viewText
 
-                    anchors {
-                        left: statusText.right
-                        top: statusText.top
-                        leftMargin: 4
-                    }
-                    font {
-                        pixelSize: Texts.Text.Size.NORMAL
-                        weight: Font.Normal
-                        underline: true
-                    }
-                    color: ColorTheme.textError
-                    lineHeight: 18
-                    text: DeviceCentreStrings.view
-                    visible: isErrorLinkVisible(model)
-                }
+                            anchors {
+                                left: statusText.right
+                                top: statusText.top
+                                leftMargin: 4
+                            }
+                            font {
+                                pixelSize: Texts.Text.Size.NORMAL
+                                weight: Font.Normal
+                                underline: true
+                            }
+                            color: ColorTheme.textError
+                            lineHeight: 18
+                            text: DeviceCentreStrings.view
+                            visible: isErrorLinkVisible(model)
+                        }
 
-                MouseArea {
-                    id: nameArea
+                        MouseArea {
+                            id: nameArea
 
-                    hoverEnabled: true
-                    anchors.fill: nameDelegateItem
+                            hoverEnabled: true
+                            anchors.fill: nameDelegateItem
 
-                    ToolTip {
-                        id: nameTooltip
+                            ToolTip {
+                                id: nameTooltip
 
-                        visible: model && parent.containsMouse
-                        text: getTooltipText(model)
-                        delay: 500
+                                visible: model && parent.containsMouse
+                                text: getTooltipText(model)
+                                delay: 500
 
-                        onVisibleChanged: {
-                            if (visible) {
-                                x = parent.mouseX + tooltipMargin
-                                y = parent.mouseY + tooltipMargin
-                                width = getTooltipWidth(nameTooltip)
+                                onVisibleChanged: {
+                                    if (visible) {
+                                        x = parent.mouseX + tooltipMargin
+                                        y = parent.mouseY + tooltipMargin
+                                        width = getTooltipWidth(nameTooltip)
+                                    }
+                                }
+                            }
+                        }
+
+                        MouseArea{
+                            id: viewClickArea
+
+                            visible: viewText.visible
+                            anchors.fill: viewText
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                deviceCentreAccess.showWarningMessageDialog(model.errorMessage);
                             }
                         }
                     }
                 }
 
-                MouseArea{
-                    id: viewClickArea
+                Item {
+                    width: root.defaultColumnWidth
+                    height: parent.height
 
-                    visible: viewText.visible
-                    anchors.fill: viewText
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        deviceCentreAccess.showWarningMessageDialog(model.errorMessage);
-                    }
-                }
-            }
-        } // nameColumn
+                    Texts.Text {
+                        id: typeText
 
-        TableViewColumn {
-            id: typeColumn
-
-            role: "type"
-            title: DeviceCentreStrings.type
-            width: defaultColumnWidth
-            movable: false
-            resizable: false
-
-            delegate: Texts.Text {
-                id: typeText
-
-                verticalAlignment: Text.AlignVCenter
-                anchors.verticalCenter: parent.verticalCenter
-                font {
-                    pixelSize: Texts.Text.Size.NORMAL
-                    weight: Font.Normal
-                }
-                lineHeight: 18
-                text: {
-                    if(model) {
-                        return model.type === QmlSyncType.BACKUP?  DeviceCentreStrings.backup : DeviceCentreStrings.sync
-                    }
-                    return "";
-                }
-            }
-        } // typeColumn
-
-        TableViewColumn {
-            id: sizeColumn
-
-            role: "size"
-            title: DeviceCentreStrings.size
-            width: defaultColumnWidth
-            movable: false
-            resizable: false
-            delegate: Texts.Text {
-                id: sizeText
-
-                verticalAlignment: Text.AlignVCenter
-                anchors.verticalCenter: parent.verticalCenter
-                font {
-                    pixelSize: Texts.Text.Size.NORMAL
-                    weight: Font.Normal
-                }
-                lineHeight: 18
-                text: model? model.size : ""
-            }
-        } // sizeColumn
-
-        TableViewColumn {
-            id: dateModified
-
-            role: "dateModified"
-            title: DeviceCentreStrings.lastUpdated
-            width: defaultColumnWidth
-            movable: false
-            resizable: false
-
-            delegate: Texts.ElidedText {
-                id: dateUpdatedText
-
-                verticalAlignment: Text.AlignVCenter
-                anchors.verticalCenter: parent.verticalCenter
-                font {
-                    pixelSize: Texts.Text.Size.NORMAL
-                    weight: Font.Normal
-                }
-                lineHeight: 18
-                text: model? model.dateModified.toLocaleDateString(locale, dateFormat) : ""
-            }
-        }
-
-        TableViewColumn {
-            id: contextMenuColumn
-
-            width: tableView.width - nameColumn.width - typeColumn.width - sizeColumn.width - dateModified.width - 20
-            movable: false
-            resizable: false
-
-            delegate: Rectangle {
-                id: contextMenuColumnDelegate
-
-                anchors.fill: parent
-
-                Buttons.IconButton {
-                    id: menuButton
-
-                    anchors {
-                        left: parent.left
-                        verticalCenter: parent.verticalCenter
-                        leftMargin: 40
-                    }
-                    icons.source: Images.threeDots
-                    visible: true
-                    sizes.iconWidth: 16
-
-                    onClicked: {
-                        let buttonX = menuButton.mapToItem(null, 0, 0).x;
-                        let buttonY = menuButton.mapToItem(null, 0, 0).y;
-                        let menuHeight = menu.height;
-                        let menuWidth = menu.width;
-                        let xOffset = menuButton.width/2;
-                        let yOffset = menuButton.height/2;
-                        if (buttonX + menuWidth > Window.width) {
-                            xOffset = xOffset - menuWidth; // Open left if close to right edge
+                        verticalAlignment: Text.AlignVCenter
+                        anchors.verticalCenter: parent.verticalCenter
+                        font {
+                            pixelSize: Texts.Text.Size.NORMAL
+                            weight: Font.Normal
                         }
-                        if (buttonY + yOffset + menuHeight > Window.height) {
-                            yOffset =  yOffset - menuHeight; // Open upwards if close to bottom edge
+                        lineHeight: 18
+                        text: {
+                            if(model) {
+                                return model.type === QmlSyncType.BACKUP?  DeviceCentreStrings.backup : DeviceCentreStrings.sync
+                            }
+                            return "";
                         }
-                        menu.popup(xOffset, yOffset);
                     }
+                }
+
+                Item {
+                    width: root.defaultColumnWidth
+                    height: parent.height
+
+                    Texts.Text {
+                        id: sizeText
+
+                        verticalAlignment: Text.AlignVCenter
+                        anchors.verticalCenter: parent.verticalCenter
+                        font {
+                            pixelSize: Texts.Text.Size.NORMAL
+                            weight: Font.Normal
+                        }
+                        lineHeight: 18
+                        text: model? model.size : ""
+                    }
+                }
+
+                Item {
+                    width: root.defaultColumnWidth
+                    height: parent.height
+
+                    Texts.ElidedText {
+                        id: dateUpdatedText
+
+                        verticalAlignment: Text.AlignVCenter
+                        anchors.verticalCenter: parent.verticalCenter
+                        font {
+                            pixelSize: Texts.Text.Size.NORMAL
+                            weight: Font.Normal
+                        }
+                        lineHeight: 18
+                        text: model? model.dateModified.toLocaleDateString(locale, dateFormat) : ""
+                    }
+                }
+
+                Item {
+                    width: root.lastColumnWidth
+                    height: parent.height
+
+                    Rectangle {
+                        id: contextMenuColumnDelegate
+
+                        anchors.fill: parent
+
+                        Buttons.IconButton {
+                            id: menuButton
+
+                            anchors {
+                                left: parent.left
+                                verticalCenter: parent.verticalCenter
+                                leftMargin: 40
+                            }
+                            icons.source: Images.threeDots
+                            visible: true
+                            sizes.iconWidth: 16
+
+                            onClicked: {
+                                let buttonX = menuButton.mapToItem(null, 0, 0).x;
+                                let buttonY = menuButton.mapToItem(null, 0, 0).y;
+                                let menuHeight = menu.height;
+                                let menuWidth = menu.width;
+                                let xOffset = menuButton.width/2;
+                                let yOffset = menuButton.height/2;
+                                if (buttonX + menuWidth > Window.width) {
+                                    xOffset = xOffset - menuWidth; // Open left if close to right edge
+                                }
+                                if (buttonY + yOffset + menuHeight > Window.height) {
+                                    yOffset =  yOffset - menuHeight; // Open upwards if close to bottom edge
+                                }
+                                menu.popup(xOffset, yOffset);
+                            }
                     
-                    ContextMenu {
-                        id: menu
+                            ContextMenu {
+                                id: menu
 
-                        onFocusChanged: {
-                            if(menu.activeFocus === false){
-                                menu.close();
-                            }
-                        }
-
-                        ContextMenuItem {
-                            id: openInMegaItem
-
-                            text: DeviceCentreStrings.actionOpenInMega
-                            icon.source: Images.megaOutline
-                            onTriggered: {
-                                deviceCentreAccess.openInMega(model.index);
-                            }
-                        }
-
-                        ContextMenuItem {
-                            id: showInFolder
-
-                            text: getShowLocalText()
-                            icon.source: Images.folderOpen
-                            onTriggered: {
-                                deviceCentreAccess.showInFolder(model.index);
-                            }
-                        }
-
-                        QmlControlsv212.MenuSeparator {
-                            padding: 0
-                            topPadding: 4
-                            bottomPadding: 4
-
-                            contentItem: Rectangle {
-                                id: separatorRect
-
-                                implicitWidth: parent.width
-                                implicitHeight: 1
-                                color: ColorTheme.surface2
-                            }
-                        }
-
-                        ContextMenuItem {
-                            id: pauseItem
-
-                            text: model? getPauseResumeActionText(model.status) : ""
-                            icon.source: model? getPauseResumeActionIcon(model.status): ""
-                            onTriggered: {
-                                let PAUSE_SYNC = (model.status === SyncStatus.UPDATING || model.status === SyncStatus.UP_TO_DATE);
-                                if(PAUSE_SYNC) {
-                                    proxyStatsEventHandlerAccess.sendTrackedEvent(AppStatsEvents.DEVICE_CENTRE_PAUSE_ACTION_TIGGERED);
-                                    deviceCentreAccess.pauseSync(model.index, PAUSE_SYNC);
+                                onFocusChanged: {
+                                    if(menu.activeFocus === false){
+                                        menu.close();
+                                    }
                                 }
-                                else {
-                                    proxyStatsEventHandlerAccess.sendTrackedEvent(AppStatsEvents.DEVICE_CENTRE_RESUME_ACTION_TRIGGERED);
-                                    deviceCentreAccess.resumeSync(model.index, PAUSE_SYNC);
+
+                                ContextMenuItem {
+                                    id: openInMegaItem
+
+                                    text: DeviceCentreStrings.actionOpenInMega
+                                    icon.source: Images.megaOutline
+                                    onTriggered: {
+                                        deviceCentreAccess.openInMega(rowItem.rowIndex);
+                                    }
                                 }
-                            }
-                        }
 
-                        QmlControlsv212.MenuSeparator {
-                            padding: 0
-                            topPadding: 4
-                            bottomPadding: 4
+                                ContextMenuItem {
+                                    id: showInFolder
 
-                            contentItem: Rectangle {
-                                implicitWidth: parent.width
-                                implicitHeight: 1
-                                color: ColorTheme.surface2
-                            }
-                        }
+                                    text: getShowLocalText()
+                                    icon.source: Images.folderOpen
+                                    onTriggered: {
+                                        deviceCentreAccess.showInFolder(rowItem.rowIndex);
+                                    }
+                                }
 
-                        ContextMenuItem {
-                            id: manageExclusionsAction
+                                QmlControlsv212.MenuSeparator {
+                                    padding: 0
+                                    topPadding: 4
+                                    bottomPadding: 4
 
-                            text: DeviceCentreStrings.actionManageExclusions
-                            icon.source: Images.slashCircle
-                            onTriggered: {
-                                deviceCentreAccess.manageExclusions(model.index);
-                            }
-                        }
+                                    contentItem: Rectangle {
+                                        id: separatorRect
 
-                        QmlControlsv212.MenuSeparator {
-                            padding: 0
-                            topPadding: 4
-                            bottomPadding: 4
+                                        implicitWidth: parent.width
+                                        implicitHeight: 1
+                                        color: ColorTheme.surface2
+                                    }
+                                }
 
-                            contentItem: Rectangle {
-                                implicitWidth: parent.width
-                                implicitHeight: 1
-                                color: ColorTheme.surface2
-                            }
-                        }
+                                ContextMenuItem {
+                                    id: pauseItem
 
-                        ContextMenuItem {
-                            id: quickRescanAction
+                                    text: model? getPauseResumeActionText(model.status) : ""
+                                    icon.source: model? getPauseResumeActionIcon(model.status): ""
+                                    onTriggered: {
+                                        let PAUSE_SYNC = (model.status === SyncStatus.UPDATING || model.status === SyncStatus.UP_TO_DATE);
+                                        if(PAUSE_SYNC) {
+                                            proxyStatsEventHandlerAccess.sendTrackedEvent(AppStatsEvents.DEVICE_CENTRE_PAUSE_ACTION_TIGGERED);
+                                            deviceCentreAccess.pauseSync(rowItem.rowIndex, PAUSE_SYNC);
+                                        }
+                                        else {
+                                            proxyStatsEventHandlerAccess.sendTrackedEvent(AppStatsEvents.DEVICE_CENTRE_RESUME_ACTION_TRIGGERED);
+                                            deviceCentreAccess.resumeSync(rowItem.rowIndex, PAUSE_SYNC);
+                                        }
+                                    }
+                                }
 
-                            text: DeviceCentreStrings.actionQuickRescan
-                            icon.source: Images.searchHollow
-                            onTriggered: {
-                                let DEEP_RESCAN = false;
-                                deviceCentreAccess.rescanSync(model.index, DEEP_RESCAN);
-                            }
-                        }
+                                QmlControlsv212.MenuSeparator {
+                                    padding: 0
+                                    topPadding: 4
+                                    bottomPadding: 4
 
-                        ContextMenuItem {
-                            id: deepRescanAction
+                                    contentItem: Rectangle {
+                                        implicitWidth: parent.width
+                                        implicitHeight: 1
+                                        color: ColorTheme.surface2
+                                    }
+                                }
 
-                            text: DeviceCentreStrings.actionDeepRescan
-                            icon.source: Images.searchFilled
-                            onTriggered: {
-                                let DEEP_RESCAN = true;
-                                deviceCentreAccess.rescanSync(model.index, DEEP_RESCAN);
-                            }
-                        }
+                                ContextMenuItem {
+                                    id: manageExclusionsAction
 
-                        ContextMenuItem {
-                            id: rebootAction
+                                    text: DeviceCentreStrings.actionManageExclusions
+                                    icon.source: Images.slashCircle
+                                    onTriggered: {
+                                        deviceCentreAccess.manageExclusions(rowItem.rowIndex);
+                                    }
+                                }
 
-                            text:  model? root.getRebootActionText(model.type) : ""
-                            icon.source: Images.power
-                            onTriggered: {
-                                let titleText = model ? root.getRebootActionWarningTitle(model.type) : "";
-                                let descriptionText = model ? root.getRebootActionWarningBody(model.type) : "";
-                                deviceCentreAccess.showRebootWarningDialog(titleText, descriptionText, model.index);
-                            }
-                        }
-                        QmlControlsv212.MenuSeparator {
-                            padding: 0
-                            topPadding: 4
-                            bottomPadding: 4
+                                QmlControlsv212.MenuSeparator {
+                                    padding: 0
+                                    topPadding: 4
+                                    bottomPadding: 4
 
-                            contentItem: Rectangle {
-                                implicitWidth: parent.width
-                                implicitHeight: 1
-                                color: ColorTheme.surface2
-                            }
-                        }
+                                    contentItem: Rectangle {
+                                        implicitWidth: parent.width
+                                        implicitHeight: 1
+                                        color: ColorTheme.surface2
+                                    }
+                                }
 
-                        ContextMenuItem {
-                            id: stopBackupAction
+                                ContextMenuItem {
+                                    id: quickRescanAction
 
-                            text: model ? getRemoveActionText(model.type) : DeviceCentreStrings.actionStopBackup
-                            icon.source: Images.minusCircle
-                            onTriggered: {
-                                proxyStatsEventHandlerAccess.sendTrackedEvent(AppStatsEvents.DEVICE_CENTRE_STOP_BACKUP_ACTION_TRIGGERED);
-                                deviceCentreAccess.stopSync(model.index);
+                                    text: DeviceCentreStrings.actionQuickRescan
+                                    icon.source: Images.searchHollow
+                                    onTriggered: {
+                                        let DEEP_RESCAN = false;
+                                        deviceCentreAccess.rescanSync(rowItem.rowIndex, DEEP_RESCAN);
+                                    }
+                                }
+
+                                ContextMenuItem {
+                                    id: deepRescanAction
+
+                                    text: DeviceCentreStrings.actionDeepRescan
+                                    icon.source: Images.searchFilled
+                                    onTriggered: {
+                                        let DEEP_RESCAN = true;
+                                        deviceCentreAccess.rescanSync(rowItem.rowIndex, DEEP_RESCAN);
+                                    }
+                                }
+
+                                ContextMenuItem {
+                                    id: rebootAction
+
+                                    text:  model? root.getRebootActionText(model.type) : ""
+                                    icon.source: Images.power
+                                    onTriggered: {
+                                        let titleText = model ? root.getRebootActionWarningTitle(model.type) : "";
+                                        let descriptionText = model ? root.getRebootActionWarningBody(model.type) : "";
+                                        deviceCentreAccess.showRebootWarningDialog(titleText, descriptionText, rowItem.rowIndex);
+                                    }
+                                }
+                                QmlControlsv212.MenuSeparator {
+                                    padding: 0
+                                    topPadding: 4
+                                    bottomPadding: 4
+
+                                    contentItem: Rectangle {
+                                        implicitWidth: parent.width
+                                        implicitHeight: 1
+                                        color: ColorTheme.surface2
+                                    }
+                                }
+
+                                ContextMenuItem {
+                                    id: stopBackupAction
+
+                                    text: model ? getRemoveActionText(model.type) : DeviceCentreStrings.actionStopBackup
+                                    icon.source: Images.minusCircle
+                                    onTriggered: {
+                                        proxyStatsEventHandlerAccess.sendTrackedEvent(AppStatsEvents.DEVICE_CENTRE_STOP_BACKUP_ACTION_TRIGGERED);
+                                        deviceCentreAccess.stopSync(rowItem.rowIndex);
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
-        }
-
-        onWidthChanged: {
-            let widthDifference = width - oldWidth
-            nameColumn.width = nameColumn.width + widthDifference
-            oldWidth = width
         }
     }
 
