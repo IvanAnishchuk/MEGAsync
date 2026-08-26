@@ -1,6 +1,6 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15 as Qml
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
 
 import common 1.0
 
@@ -189,14 +189,13 @@ Item {
             color: ColorTheme.pageBackground
             radius: 12
             layer.enabled: true
-            layer.effect: DropShadow {
-                transparentBorder: true
-                horizontalOffset: 4
-                verticalOffset: 8
-                radius: 8.0
-                samples: 16
-                cached: true
-                color: "#10000000"
+            layer.effect: MultiEffect {
+                shadowEnabled: true
+                shadowColor: "#10000000"
+                shadowHorizontalOffset: 4
+                shadowVerticalOffset: 8
+                blurMax: 32
+                shadowBlur: 0.25
             }
         }
 

@@ -1,6 +1,6 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
 
 import common 1.0
 
@@ -21,15 +21,16 @@ Popup {
         width: content.width + tip.width
         height: content.height
 
-        DropShadow {
+        MultiEffect {
             id: shadow
 
             anchors.fill: parent
-            radius: 16.0
-            samples: 25
-            cached: true
-            color: "#44000000"
             source: mainRow
+            shadowEnabled: true
+            shadowColor: "#44000000"
+            // Qt5 radius was in pixels; MultiEffect normalises it against blurMax.
+            blurMax: 32
+            shadowBlur: 0.5
         }
     }
 

@@ -1,5 +1,5 @@
 import QtQuick 2.15
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
 
 import common 1.0
 
@@ -94,17 +94,17 @@ Button {
             }
         }
 
-        DropShadow {
+        MultiEffect {
             id: shadow
 
             anchors.fill: buttonBackground
-            horizontalOffset: 0
-            verticalOffset: 5
-            radius: 5.0
-            samples: 11
-            cached: true
-            color: "#0d000000"
             source: buttonBackground
+            shadowEnabled: true
+            shadowColor: "#0d000000"
+            shadowHorizontalOffset: 0
+            shadowVerticalOffset: 5
+            blurMax: 32
+            shadowBlur: 0.16
             visible: !root.hovered
         }
 

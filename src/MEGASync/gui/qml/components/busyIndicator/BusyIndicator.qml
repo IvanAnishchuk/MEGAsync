@@ -1,6 +1,5 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15 as Qml
-import Qt5Compat.GraphicalEffects
 
 import common 1.0
 
@@ -25,15 +24,10 @@ Qml.BusyIndicator {
         visible: root.visible
     }
 
-    ConicalGradient {
-        anchors.fill: iconImage
-        source: iconImage
-        angle: 120
-        gradient: Gradient {
-            GradientStop {  position: 0.0; color: ColorTheme.iconPrimary; }
-            GradientStop { position: 1.0; color: "transparent"; }
-        }
-    }
+    // The ConicalGradient that used to sit here (QtGraphicalEffects, gone in
+    // Qt6) faded the arc around the circle. loader.svg already carries its own
+    // angular gradient in its stroke, and SvgImage tints through it, so the
+    // fade survives without a second pass over the top.
 
     RotationAnimator on rotation {
         running: root.visible

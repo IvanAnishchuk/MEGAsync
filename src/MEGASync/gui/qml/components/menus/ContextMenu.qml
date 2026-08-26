@@ -1,6 +1,6 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15 as Qml
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
 
 import common 1.0
 
@@ -40,14 +40,13 @@ Qml.Menu {
         color: colors.menuBackground
         radius: borderRadius
         layer.enabled: true
-        layer.effect: DropShadow {
-            transparentBorder: true
-            horizontalOffset: 0
-            verticalOffset: 8
-            radius: 8.0
-            samples: 16
-            cached: true
-            color: colors.shadowColor
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: colors.shadowColor
+            shadowHorizontalOffset: 0
+            shadowVerticalOffset: 8
+            blurMax: 32
+            shadowBlur: 0.25
         }
     }
 
