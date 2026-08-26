@@ -694,7 +694,10 @@ private:
                 if(removeSiblings && info->getDialog() != dialog)
                 {
                     siblingGeometryState = info->getDialog()->saveGeometry();
-                    dialog->setWindowFlags(info->getDialog()->windowFlags());
+                    if (!isQML)
+                    {
+                        dialog->setWindowFlags(info->getDialog()->windowFlags());
+                    }
                     removeDialog(info->getDialog());
                     info->setDialog(dialog);
                     info->setDialogClass(classType);
