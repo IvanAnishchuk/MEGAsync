@@ -133,14 +133,16 @@ QList<QPointer<QWidget>> DialogOpener::getAllOpenedDialogs()
 
     foreach (const auto& dialogInfo, mOpenedDialogs)
     {
-        auto dialogPtr = std::static_pointer_cast<DialogInfo<QWidget>>(dialogInfo);
-        if (dialogPtr)
+        // Asking the info for its dialog as a QWidget, rather than casting the
+        // info itself: the stored object is a DialogInfo<SomeConcreteDialog>, so
+        // static_pointer_cast<DialogInfo<QWidget>> was a sideways cast between
+        // sibling template instantiations and formally UB. dynamic_pointer_cast
+        // is not the fix -- no DialogInfo<QWidget> is ever created, so it would
+        // return null for every entry and hand back an empty list.
+        QWidget* dialog = dialogInfo ? dialogInfo->getDialogWidget() : nullptr;
+        if (dialog)
         {
-            auto dialog = dialogPtr->getDialog();
-            if (dialog)
-            {
-                dialogs.append(dialog);
-            }
+            dialogs.append(dialog);
         }
     }
 

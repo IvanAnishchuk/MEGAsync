@@ -88,6 +88,13 @@ private:
         void setDialogClass(const QString &newDialogClass) {mDialogClass = newDialogClass;}
 
         virtual bool sameDialog(QObject* check) const = 0;
+
+        // The stored dialog as a plain QWidget, for callers that do not know the
+        // concrete DialogType. Every DialogType is QWidget-derived already — the
+        // DialogInfo<T> virtuals below call QWidget API on it — so this adds no
+        // new constraint. Exists so getAllOpenedDialogs() needs no cast.
+        virtual QWidget* getDialogWidget() const = 0;
+
         virtual void raise(bool raiseIfMinimized = false) = 0;
         virtual void show() = 0;
         virtual void close() = 0;
@@ -115,6 +122,9 @@ private:
     {
     public:
         QPointer<DialogType> getDialog() const { return mDialog;}
+
+        QWidget* getDialogWidget() const override { return mDialog.data(); }
+
         void setDialog(QPointer<DialogType> newDialog)
         {
             mDialog = newDialog;
